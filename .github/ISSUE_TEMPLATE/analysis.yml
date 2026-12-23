@@ -1,0 +1,37 @@
+name: Analysis or context issue
+description: Report a missing or incorrect symbol, route, call, test reference or source excerpt.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use the orders sample or a minimal example you can share publicly.
+        Omit private code, raw logs, indexes, manifests, credentials and absolute paths.
+        To omit excerpts, use `resolve --no-source` or `includeSource=false` with `resolve_task`.
+        Review names, routes and paths before sharing.
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How can we reproduce this?
+      description: Give the sample or synthetic Java declarations and the commands or MCP tool arguments.
+      placeholder: |
+        Using the bundled orders sample from the repository root
+        cortex index --root samples/orders --lexical
+        cortex context --root samples/orders --lexical --route 'POST /orders/{id}/cancel' --verify-inputs
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: Identify the relevant declaration, call site or test.
+      placeholder: The route reaches OrderController.cancel(UUID), which calls OrderService.cancel(UUID).
+  - type: textarea
+    id: observed
+    attributes:
+      label: What did Cortex return?
+      description: Summarize the first difference or error code. Mention stale, partial or truncated results if relevant.
+      placeholder: The route and controller appear, but the service call is missing.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Cortex version, JDK, operating system, CLI or MCP client, search mode and manifest use.
+      placeholder: Cortex 0.3.0-alpha.2, JDK 21, Linux, CLI, lexical, no manifest

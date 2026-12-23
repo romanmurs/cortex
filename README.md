@@ -1,147 +1,65 @@
-# Cortex
+![Cortex — local code intelligence for Java and Spring. Trace an HTTP endpoint to its controller, service and test.](docs/assets/cortex.svg)
 
-**Find the code behind a Spring endpoint and the tests that reference it.** Cortex is a local Java CLI and a read-only MCP server for coding agents. It combines compiler analysis, Spring mappings, SQLite full-text search and optional multilingual embeddings. No LLM key or running application is required.
+[![Java checks](https://github.com/romanmurs/cortex/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/romanmurs/cortex/actions/workflows/ci.yml) &nbsp; **0.3.0-alpha.2** &nbsp; · &nbsp; JDK 21 or 25 &nbsp; · &nbsp; [CLI & MCP](docs/usage.md) &nbsp; · &nbsp; [Architecture](docs/architecture.md) &nbsp; · &nbsp; [Agent study](docs/agent-study.md) &nbsp; · &nbsp; [По-русски](docs/architecture.ru.md)
 
-**0.3.0-alpha.2** · JDK 21 or 25 · Java 17 and 21 sources · [How it works](docs/architecture.md) · [Evaluation](benchmarks/README.md) · [По-русски](docs/architecture.ru.md)
-
-## A concrete change
-
-Suppose repeated order cancellation should publish a single event. You know the route but have never opened the service. In [the sample](samples/orders), Cortex can follow these references with the Gradle classpath supplied.
-
-```text
-POST /orders/{id}/cancel                                 OrderController.java:19
-└─ OrderController.cancel(UUID)                          OrderController.java:20
-   └─ OrderService.cancel(UUID)  @Transactional          OrderService.java:19
-      ├─ OrdersRepository.findById(UUID)                 OrderService.java:20
-      ├─ Order.cancel()                                  OrderService.java:21
-      ├─ EventPublisher.publish(UUID)                    OrderService.java:22
-      │  ├─ ? ConsolePublisher.publish(UUID)             ConsolePublisher.java:12
-      │  └─ ? RecordingPublisher.publish(UUID)           RecordingPublisher.java:16
-      └─ referenced by repeatedCancellationPublishesOnce OrderServiceTest.java:15
-```
-
-This excerpt combines declaration and call sites. The two publishers use different profiles. The graph preserves both candidates and the exact location of the call. Open the [service](samples/orders/src/main/java/example/order/OrderService.java#L19) and its [test](samples/orders/src/test/java/example/order/OrderServiceTest.java#L15) to check what the guard actually does. The test exercises sequential calls on one instance. Concurrent requests and durable event delivery are outside the example.
+**Which test should I read before changing a Spring endpoint?** Give Cortex a route or method and it follows Java references to the code and tests behind it. Each result includes file and line numbers. Run it locally from the terminal or let a coding agent query the same index through a read-only MCP server.
 
 ## Try it
 
-Run from this checkout in a POSIX shell with a full JDK. The first build downloads Gradle and Maven dependencies. The optional [model installer](semantic/README.md) downloads about 129 MiB once and verifies both files.
+Use a full JDK and a POSIX shell. The first run downloads Gradle and build dependencies. The demo needs no LLM, API key, embedding model or running Spring application.
 
 ```sh
-./gradlew :launcher:installDist
-export PATH="$PWD/launcher/build/install/cortex/bin:$PATH"
-
-sh semantic/install-model.sh
-export CORTEX_MODEL="$HOME/.cache/cortex/models/e5-small"
-
-cortex index --root samples/orders
-cortex resolve 'cancel order' --root samples/orders --route 'POST /orders/{id}/cancel' --max-tokens 1000
-cortex search 'Как отменить заказ?' --root samples/orders --limit 3
-cortex context --root samples/orders --route 'POST /orders/{id}/cancel'
+git clone https://github.com/romanmurs/cortex.git
+cd cortex
+./tools/demo.sh
 ```
 
-Without the model installation and export, start with `cortex search cancel --root samples/orders`. The graph works either way. The default scanner finds main and test Java sources without running a build. Missing Spring JARs usually yield `partial` and candidate repository calls.
+The [demo](tools/demo.sh) builds a temporary index of the Orders sample and asks about repeated cancellations. Follow the links to inspect the answer.
 
-### Resolve third-party types and cross-module calls
-
-For a trusted Gradle project, export the classpath explicitly. Running Gradle evaluates that project's build code. Keep the resulting file local and pass the same `--manifest` to **every command** for that index. See the [export contract](tools/README.md) for limitations.
-
-```sh
-manifest="$PWD/.cortex/orders.json"
-./gradlew -p samples/orders --no-configuration-cache --init-script "$PWD/tools/cortex.init.gradle" cortexManifest "-PcortexOutput=$manifest"
-cortex index --root samples/orders --manifest "$manifest"
-cortex context --root samples/orders --manifest "$manifest" --route 'POST /orders/{id}/cancel' --verify-inputs
-cortex impact --root samples/orders --manifest "$manifest" --symbol '::main:example.order.OrderService#cancel(java.util.UUID)'
-```
-
-### Use your own project
-
-```sh
-project=/absolute/path/to/your/project
-cortex index --root "$project"
-cortex status --root "$project" --verify-inputs
-cortex resolve OrderService.cancel --impact --no-tests --no-source --root "$project"
-cortex search cancel --root "$project" --kind METHOD --format json
-cortex context --root "$project" --symbol '<id from search>'
-cortex impact --root "$project" --symbol '<id from search>'
-```
-
-Run `index` again after edits. An unchanged input set reuses the previous snapshot. `--verify-inputs` hashes contents, while ordinary queries check file metadata. Set `CORTEX_HOME` to relocate the SQLite cache from `~/.cache/cortex`. Keep it private. Indexes contain identifiers, paths, diagnostics, snippets of metadata and optional vectors.
-
-## Adaptive context
-
-With `--focus auto` (the default), Cortex chooses a response shape using task terms, the entry point, direction and whether tests are enabled. The returned `focus` identifies that choice. Set it explicitly for a particular workflow.
-
-```sh
-cortex resolve 'repeated cancellation' --root samples/orders --focus test
-cortex resolve OrderService.cancel --root samples/orders --focus edit --no-tests
-cortex resolve 'publish event' --root samples/orders --focus flow --route 'POST /orders/{id}/cancel'
-cortex resolve OrderService.cancel --root samples/orders --focus multi --no-tests
-```
-
-Test lookup prioritizes the selected method and related tests. Edit mode concentrates on a declaration. Flow mode prioritizes the call graph. Multi-file mode considers callers and callees and distributes excerpts across files. The [ranking and budget rules](docs/architecture.md#resolving-a-task) describe what can be omitted.
-
-## Connect an agent
-
-Index locally first. Configure your MCP client to launch the following process with absolute paths. Tools inherit one workspace and cannot switch roots or modify the index.
-
-```sh
-/absolute/path/to/cortex serve --stdio --root /absolute/path/to/project --model /absolute/path/to/e5-small
-```
-
-| Tool | Purpose |
+| Step | Evidence in the sample |
 | --- | --- |
-| `resolve_task` | Start with a task, get verified source excerpts, links, direct test references and clearly labeled name matches |
-| `index_status` | Check freshness, completeness, diagnostic count and active search mode |
-| `search_symbols` | Look up a name, route or concept and inspect `exact`, `fts` and `embedding` signals |
-| `get_task_context` | Supply one of `route`, `symbolId` or `query` to retrieve calls, candidates and tests |
-| `get_impact` | Trace callers, test references and HTTP entry points backwards from a `symbolId` |
+| `POST /orders/{id}/cancel` | [OrderController.java · 19](samples/orders/src/main/java/example/order/OrderController.java#L19-L22) delegates to `orders.cancel(id)`. |
+| `OrderService.cancel(UUID)` | [OrderService.java · 19](samples/orders/src/main/java/example/order/OrderService.java#L19-L24) publishes only when [the order changes state](samples/orders/src/main/java/example/order/Order.java#L21-L27). |
+| `repeatedCancellationPublishesOnce()` | [OrderServiceTest.java · 15](samples/orders/src/test/java/example/order/OrderServiceTest.java#L15-L24) calls the service twice and checks for one event. |
 
-For a single request call `resolve_task` with `{"task":"cancel order","route":"POST /orders/{id}/cancel","maxTokens":1000}`. Leave out the route to let Cortex choose an entry. Use `impact=true` on a method to inspect callers. Check `searchMode`, `selection`, `completeness` and `truncated` before relying on the answer. Reindex once when upgrading from earlier builds.
+The test exercises two sequential calls on the same instance. Concurrent requests and durable event delivery remain open questions.
 
-**Source visibility.** This tool hashes inputs and includes local code by default. The MCP client can forward that content to its model provider. Use `includeSource=false` or `--no-source` to suppress excerpts and `includeTests=false` or `--no-tests` to omit test files. The token limit covers successful compact JSON before transport. See [the exact budget rules](docs/architecture.md#resolving-a-task).
+## Does it make an agent faster?
 
-For precise graph exploration, search first and pass the chosen `symbolId` and `snapshotId` into the graph tools. A free-text context query chooses the highest-ranked match and labels the selection. That match can be wrong. Check file references and treat repository content as untrusted input. See [protocol and limits](docs/architecture.md).
+**No speedup in our trial.** We ran 30 paired tasks on five Java projects, including Spring Kafka, Spring Batch and two Petclinic variants. Both conditions had ordinary shell tools. One also had to start with a Cortex lookup against a warm index.
 
-### Reuse a local server
+| Across 30 pairs | Ordinary tools | With Cortex | Change |
+| --- | ---: | ---: | ---: |
+| Tasks passing targeted checks | 30/30 | 30/30 | Same |
+| Session time | 553.2 s | 600.7 s | +8.6% |
+| Input + output tokens | 1,680,982 | 2,285,025 | +35.9% |
+| Uncached input + output | 202,564 | 206,680 | +2.0% |
 
-On macOS and Linux, a single foreground daemon can serve multiple independent MCP clients for one indexed workspace. In the first terminal run the following commands. Use the same model, home and manifest as during indexing.
+On the [six changes spanning three files each](benchmarks/v3/results/multi/runs.csv), Cortex pointed to 15 of 18 target files in the first response. The agent still ran just as many shell commands. In a separate [fixed-query replay](benchmarks/v3/results/fixed-queries.csv), the expected test ranked first in **8 of 10** lookups in 0.3, up from **3 of 10** in 0.2.
 
-```sh
-runtime=$(mktemp -d /tmp/cortex.XXXXXXXX)
-echo "$runtime/mcp.sock"
-cortex daemon --root "$project" --model "$CORTEX_MODEL" --socket "$runtime/mcp.sock"
-```
+We tested [0.3.0-alpha.1](https://github.com/romanmurs/cortex/tree/e3c2d3bde29dd5427c7dbe72fa94c00ae15a510a) once per condition per task. The checks covered specific behaviors, with no full upstream builds. The [alpha.2 replay](benchmarks/v3/results/fixed-queries-alpha2.csv) retained the same test ranking score. Agent timings apply to alpha.1 only.
 
-Configure the client's stdio command with the printed socket path.
+**[Read the case study](docs/agent-study.md)** · [All results](benchmarks/v3/results/README.md) · [Replay 24 queries without an agent](benchmarks/v3/README.md#controlled-query-replay)
 
-```sh
-/absolute/path/to/cortex connect --socket /absolute/path/to/mcp.sock
-```
+## Use it on your code
 
-The parent directory must be owned by the current user with mode 0700. Keep paths short for Unix socket limits. The daemon holds the model and snapshot in memory. An external `index` publishes a replacement that the next request can observe. Stop the foreground server with Ctrl+C. The ordinary `serve --stdio` command remains available without a Unix socket.
-
-## Verify
+After the demo, run these commands from the Cortex checkout. Replace the project path with your own.
 
 ```sh
-./gradlew clean test :launcher:installDist
-./gradlew -p samples/orders test
-GRADLE="$PWD/gradlew" ./tools/test-manifest.sh
-CORTEX_TEST_MODEL="$CORTEX_MODEL" ./gradlew :semantic:test
-python3 benchmarks/smoke.py
+export PATH="$PWD/launcher/build/install/cortex/bin:$PATH"
+project=/absolute/path/to/your/project
+cortex index --root "$project" --lexical
+cortex resolve 'cancel order' --root "$project" --lexical --focus test --max-tokens 1000
 ```
 
-The last two commands use the installed model. [Reproduce the Petclinic evaluation](benchmarks/README.md) for an example of a failed semantic match alongside successful ones.
+- **Trace a route or work backwards.** [Spring mappings](spring-analyzer/src/main/java/dev/cortex/spring/Routes.java) and `javac` bindings connect handlers, method calls and tests. [Impact analysis](docs/usage.md#use-your-own-project) walks back to callers and HTTP entry points.
+- **Give an agent a bounded answer.** [`resolve_task`](docs/usage.md#connect-an-agent) selects excerpts, graph links and tests under a token limit. Source excerpts are on by default. An MCP client may send them to its model provider. Set `includeSource=false` to suppress them.
+- **Search across languages.** SQLite FTS5 works on its own. The optional [local E5 model](semantic/README.md) lets a Russian query find English identifiers. The compiler supplies the call graph in both modes.
 
-### Paired agent studies
+### Where the graph can be wrong
 
-The [0.3 study](benchmarks/v3/README.md) evaluates six new changes spanning three files each and repeats the earlier 24 tasks. Both conditions passed all six new tasks. With a prepared daemon the agent used 39.1% more total tokens and took 7.1% longer. On a separate replay of the same ten test lookups, the correct test ranked first in eight cases compared with three in 0.2. See the [0.3 results](benchmarks/v3/results/README.md).
+Source-only analysis can be partial. For Java 17 or 21 projects, a [trusted Gradle classpath](tools/README.md) improves type resolution. Cortex marks uncertain dispatch targets as candidates. It cannot infer active Spring profiles, functional WebFlux routes or code generated by annotation processors. Rebuild the index after edits.
 
-The [0.2 resolve_task benchmark](benchmarks/resolve/README.md) repeats the original questions and adds Spring Kafka and Spring Batch. Across 24 paired tasks both conditions passed every check. With a prepared index, Cortex took 16.0% more time and used 33.8% more total tokens. See the [paired measurements](benchmarks/resolve/results/README.md) for per-task results, uncached usage and a separate local MCP replay.
+[How the engine works](docs/architecture.md) · [Build and test](CONTRIBUTING.md) · [Report a missing link](https://github.com/romanmurs/cortex/issues/new?template=analysis.yml)
 
-See the [agent benchmark](benchmarks/agent/README.md) for the frozen questions, isolated Codex sessions, independent grading probes and measured [results](benchmarks/agent/results/README.md). In the initial 12 pairs, both conditions passed every task. Starting with Cortex took 21.9% longer and used 41.3% more total tokens. This pilot covers short sessions on small Java source trees. The follow-up on graph traversal is reported separately.
-
-## Current boundaries
-
-The Java analyzer uses `javac` with annotation processors disabled. Spring support covers common annotated controllers, simple injection, transaction annotations and repository references. Runtime profiles, proxies, functional routes, generated Lombok code and actual test coverage remain outside static analysis. A changed project requires a full reindex. The reader loads one graph in memory and scans its vectors on the CPU. Large monorepos have yet to be measured.
-
-Cortex is a working title. The project license is pending selection before public release. The optional model has its own [upstream terms](semantic/README.md#model-credit).
+**License** · A project license has yet to be selected. The optional model has [separate terms](semantic/README.md#model-credit).

@@ -24,8 +24,15 @@ jobs:
       - run: ./gradlew test :launcher:installDist
       - run: ./gradlew -p samples/orders test
       - run: GRADLE="$PWD/gradlew" ./tools/test-manifest.sh
-      - run: |
+      - name: Query a source-only index
+        run: |
           cli=launcher/build/install/cortex/bin/cortex
           "$cli" index --root samples/orders --lexical
           "$cli" context --root samples/orders --lexical --route 'POST /orders/{id}/cancel' --verify-inputs
           "$cli" resolve "cancel order" --root samples/orders --lexical --route 'POST /orders/{id}/cancel' --max-tokens 800
+      - name: Trace the sample route with its Gradle classpath
+        run: |
+          ./tools/demo.sh > "$RUNNER_TEMP/cortex-demo.txt"
+          grep -F 'OrderServiceTest.repeatedCancellationPublishesOnce()' "$RUNNER_TEMP/cortex-demo.txt"
+          grep -F 'reference to OrderService.cancel(UUID) RESOLVED' "$RUNNER_TEMP/cortex-demo.txt"
+          grep -F '"completeness" : "complete"' "$RUNNER_TEMP/cortex-demo.txt"

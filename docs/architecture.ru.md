@@ -10,25 +10,32 @@ Cortex собирает контекст для разработчика или 
 
 ## Пример работы
 
-При сборке из исходников открой корень репозитория и выполни команды из [README](../README.md#try-it). Для автономного комплекта `cortex-local` достаточно открыть папку комплекта и выполнить `./demo`. Он уже содержит проверенные веса и classpath примера.
+В корне репозитория запусти `./tools/demo.sh` с JDK 21 или 25. Скрипт соберёт CLI, подключит зависимости Spring из Gradle и покажет тест повторной отмены. Индекс примера временный. Для запросов на русском установи [локальную модель](../semantic/README.md) и выполни команды из корня проекта.
 
 ```sh
-./demo
-./demo search 'Как отменить заказ?' --limit 3
-./demo context --query 'Как отменить заказ?' --format json
-./demo context --route 'POST /orders/{id}/cancel' --verify-inputs
-./demo impact --symbol '::main:example.order.OrderService#cancel(java.util.UUID)'
+./gradlew :launcher:installDist
+export PATH="$PWD/launcher/build/install/cortex/bin:$PATH"
+sh semantic/install-model.sh
+export CORTEX_MODEL="$HOME/.cache/cortex/models/e5-small"
+manifest="$PWD/.cortex/orders.json"
+./gradlew -p samples/orders --no-configuration-cache --init-script "$PWD/tools/cortex.init.gradle" cortexManifest "-PcortexOutput=$manifest"
+orders() { cortex "$@" --root samples/orders --manifest "$manifest"; }
+orders index
+orders search 'Как отменить заказ?' --limit 3
+orders context --query 'Как отменить заказ?' --format json
+orders context --route 'POST /orders/{id}/cancel' --verify-inputs
+orders impact --symbol '::main:example.order.OrderService#cancel(java.util.UUID)'
 ```
 
 В режиме `--query` поле `selection=ranked` означает, что точку входа выбрал поиск. Сначала проверь предложенный метод. При известном маршруте лучше сразу указать `--route`. Для двух одинаковых точных имён Cortex возвращает `AMBIGUOUS_ENTRY` и список ключей.
 
 ## Один запрос для агента
 
-Выполни `index` после обновления со старой версии. Для автономного примера подойдёт `./demo index`. Затем попробуй два запроса.
+Выполни `index` после обновления со старой версии. Для примера выше подойдёт `orders index`. Затем попробуй два запроса.
 
 ```sh
-./demo resolve 'Где проверяют повторную отмену?' --route 'POST /orders/{id}/cancel' --max-tokens 1000
-./demo resolve 'OrderService.cancel' --impact --no-tests --no-source
+orders resolve 'Где проверяют повторную отмену?' --route 'POST /orders/{id}/cancel' --max-tokens 1000
+orders resolve 'OrderService.cancel' --impact --no-tests --no-source
 ```
 
 Первый запрос показывает обработчик, связанные методы и тесты. Второй ищет вызывающий код. В MCP передай `resolve_task` объект `{"task":"cancel order","route":"POST /orders/{id}/cancel","maxTokens":1000}`. Вместо маршрута можно указать `symbolId`. Если точка входа неизвестна, передай только `task` и проверь выбор в `entry` и `alternatives`. Метка `name match` означает сходство имён в одном модуле. Даже прямая ссылка из теста не гарантирует покрытие конкретной ветки.
@@ -52,16 +59,16 @@ Cortex собирает контекст для разработчика или 
 
 ## Постоянный сервер
 
-На macOS и Linux запусти из каталога автономной сборки следующие команды.
+На macOS и Linux запусти в том же терминале следующие команды.
 
 ```sh
-./demo index
+orders index
 runtime=$(mktemp -d /tmp/cortex.XXXXXXXX)
 echo "$runtime/mcp.sock"
-./demo daemon --socket "$runtime/mcp.sock"
+orders daemon --socket "$runtime/mcp.sock"
 ```
 
-В настройках клиента MCP укажи абсолютный путь к `cortex-local/cortex` и аргументы `connect --socket` с выведенным путём. Для подключения используй сам исполняемый файл без обёртки `demo`. Каталог с сокетом должен принадлежать текущему пользователю и иметь права 0700. Для каждого проекта запускай свой сервер. Остановка через Ctrl+C.
+В настройках клиента MCP укажи абсолютный путь к `launcher/build/install/cortex/bin/cortex` и аргументы `connect --socket` с выведенным путём. Каталог с сокетом должен принадлежать текущему пользователю и иметь права 0700. Для каждого проекта запускай свой сервер. Остановка через Ctrl+C.
 
 Демон держит модель, последний снимок, граф и проверенные исходники в памяти. До 16 клиентов могут поддерживать независимые соединения. Запросы к одному проекту выполняются последовательно. После изменения исходников запусти одну переиндексацию через CLI с теми же параметрами проекта. При смене ID демон загрузит новый снимок при следующем обращении. Сервер не отслеживает файлы в фоне. Для обычного подключения доступен `serve --stdio`.
 
