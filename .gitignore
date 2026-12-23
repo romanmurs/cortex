@@ -1,0 +1,14 @@
+.gradle/
+**/build/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+.cortex/
+*.sqlite*
+*.onnx
+*.class
+*.log
+__pycache__/
+*.pyc
+tokenizer.json
