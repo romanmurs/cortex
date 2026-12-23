@@ -261,4 +261,21 @@ class TaskResolverTest {
         assertTrue(out.get("links").toString().contains("Order.cancel"));
         assertTrue(out.get("snippets").toString().contains("publish();"));
     }
+
+    @Test
+    void identifiersContainingActionSubstringsDoNotOverrideIntent() {
+        for (var query :
+                List.of("session prefix", "suffix lookup", "exchange order", "traceability"))
+            assertEquals(
+                    "test",
+                    resolve(Map.of("task", query, "symbolId", "s"), NODES, JAVA).get("focus"));
+        assertEquals(
+                "edit",
+                resolve(Map.of("task", "fix the suffix", "symbolId", "s"), NODES, JAVA)
+                        .get("focus"));
+        assertEquals(
+                "flow",
+                resolve(Map.of("task", "trace the suffix", "symbolId", "s"), NODES, JAVA)
+                        .get("focus"));
+    }
 }

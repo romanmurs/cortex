@@ -2,7 +2,7 @@
 
 **Find the code behind a Spring endpoint and the tests that reference it.** Cortex is a local Java CLI and a read-only MCP server for coding agents. It combines compiler analysis, Spring mappings, SQLite full-text search and optional multilingual embeddings. No LLM key or running application is required.
 
-**0.3.0-alpha.1** · JDK 21 or 25 · Java 17 and 21 sources · [How it works](docs/architecture.md) · [Evaluation](benchmarks/README.md) · [По-русски](docs/architecture.ru.md)
+**0.3.0-alpha.2** · JDK 21 or 25 · Java 17 and 21 sources · [How it works](docs/architecture.md) · [Evaluation](benchmarks/README.md) · [По-русски](docs/architecture.ru.md)
 
 ## A concrete change
 

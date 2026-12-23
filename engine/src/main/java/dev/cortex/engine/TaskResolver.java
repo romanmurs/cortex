@@ -91,13 +91,19 @@ public final class TaskResolver {
         if (reverse) return "flow";
         if (task.matches(
                 "(?s).*(multi[- ]?file|all implementations|implementors|across"
-                    + " (files|modules)|нескольк.*файл|все реализации).*"))
-            return "multi";
-        if (tests && task.matches("(?s).*(test|тест|assertion|coverage|покрыти).*")) return "test";
+                        + " (files|modules)|нескольк.*файл|все реализации).*")) return "multi";
+        if (tests
+                && task.matches(
+                        "(?s).*\\b(tests?|тест\\p{L}*|assertions?|coverage|покрыти\\p{L}*)\\b.*"))
+            return "test";
         if (args.containsKey("route")
-                || task.matches("(?s).*(callers|call chain|trace|impact|цепочк|граф вызов).*"))
+                || task.matches(
+                        "(?s).*\\b(callers?|call chain|trace|impact|цепочк\\p{L}*|граф"
+                            + " вызов\\p{L}*)\\b.*"))
             return "flow";
-        if (!tests || task.matches("(?s).*(fix|change|refactor|исправ|измен).*")) return "edit";
+        if (!tests
+                || task.matches("(?s).*\\b(fix|change|refactor|исправ\\p{L}*|измен\\p{L}*)\\b.*"))
+            return "edit";
         return "test";
     }
 

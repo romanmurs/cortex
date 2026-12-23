@@ -91,6 +91,28 @@ class DaemonTest {
             var second = query(socket, INIT + RESOLVE);
             assertTrue(second.contains("return 2;"));
             assertFalse(second.contains("return 1;"));
+            var clients = new ArrayList<java.nio.channels.SocketChannel>();
+            try {
+                for (int i = 0; i < 16; i++)
+                    clients.add(
+                            java.nio.channels.SocketChannel.open(
+                                    java.net.UnixDomainSocketAddress.of(socket)));
+                try (var pool = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+                    var waiting = pool.submit(() -> query(socket, INIT + RESOLVE));
+                    try {
+                        assertThrows(
+                                java.util.concurrent.TimeoutException.class,
+                                () -> waiting.get(200, java.util.concurrent.TimeUnit.MILLISECONDS));
+                    } finally {
+                        clients.getFirst().close();
+                    }
+                    assertTrue(
+                            waiting.get(5, java.util.concurrent.TimeUnit.SECONDS)
+                                    .contains("return 2;"));
+                }
+            } finally {
+                for (var channel : clients) channel.close();
+            }
         } finally {
             worker.interrupt();
             worker.join(3000);

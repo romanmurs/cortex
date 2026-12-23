@@ -1,7 +1,7 @@
 plugins { base }
 allprojects {
     group = "dev.cortex"
-    version = "0.3.0-alpha.1"
+    version = "0.3.0-alpha.2"
     repositories { mavenCentral() }
 }
 subprojects {

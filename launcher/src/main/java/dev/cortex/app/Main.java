@@ -9,11 +9,13 @@ import dev.cortex.spring.SpringAnalyzer;
 import dev.cortex.sqlite.SqliteStore;
 
 import java.io.*;
+import java.nio.channels.FileChannel;
+import java.nio.channels.OverlappingFileLockException;
 import java.nio.file.*;
 import java.util.*;
 
 public final class Main {
-    public static final String VERSION = "0.3.0-alpha.1";
+    public static final String VERSION = "0.3.0-alpha.2";
     static final ObjectMapper JSON = new ObjectMapper();
     private static final String HELP =
             """
@@ -186,7 +188,7 @@ public final class Main {
                 }
                 var answer =
                         command.equals("index")
-                                ? cortex.index(options.containsKey("--force"))
+                                ? publish(cortex, home, workspace, options.containsKey("--force"))
                                 : cortex.request(COMMANDS.get(command), params);
                 if (format.equals("json")) out.println(JSON.writeValueAsString(answer));
                 else Report.print(out, answer);
@@ -211,6 +213,25 @@ public final class Main {
                 }
             return 2;
         }
+    }
+
+    private static Map<String, Object> publish(
+            Cortex cortex, Path home, Workspace workspace, boolean force) throws IOException {
+        Files.createDirectories(home);
+        Path gate = home.resolve(workspace.storeName() + ".writer");
+        // Keep the lock file in place so overlapping processes always lock the same inode.
+        try (var file =
+                        FileChannel.open(
+                                gate,
+                                StandardOpenOption.CREATE,
+                                StandardOpenOption.WRITE,
+                                LinkOption.NOFOLLOW_LINKS);
+                var lock = file.tryLock()) {
+            if (lock != null) return cortex.index(force);
+        } catch (OverlappingFileLockException ignored) {
+            /* Same JVM already owns the writer. */
+        }
+        throw new Problem("INDEX_BUSY", "Another index writer is active for this workspace.");
     }
 
     private static String value(String[] args, int i) {

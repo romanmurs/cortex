@@ -273,4 +273,23 @@ class AppTest {
         run("", 2, "index", "--socket", "a");
         run("", 2, "daemon");
     }
+
+    @Test
+    void secondIndexerCannotPublishOverTheFirst() throws Exception {
+        javaFile();
+        String id = json.readTree(run("", 0, "index")).path("snapshotId").asText();
+        Path gate =
+                root.resolve("cache").resolve(new Workspace(root, null).storeName() + ".writer");
+        try (var channel =
+                        java.nio.channels.FileChannel.open(
+                                gate, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+                var lock = channel.lock()) {
+            assertEquals(
+                    "INDEX_BUSY",
+                    json.readTree(run("", 2, "index", "--force")).path("error").asText());
+            assertEquals(id, json.readTree(run("", 0, "status")).path("snapshotId").asText());
+        }
+        assertNotEquals(
+                id, json.readTree(run("", 0, "index", "--force")).path("snapshotId").asText());
+    }
 }

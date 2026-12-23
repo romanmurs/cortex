@@ -55,11 +55,15 @@ final class Daemon {
             try {
                 var slots = new Semaphore(16);
                 while (server.isOpen()) {
-                    var client = server.accept();
-                    if (!slots.tryAcquire()) {
-                        client.close();
-                        continue;
+                    // Leave excess connections in the socket backlog instead of dropping a
+                    // client that is still waiting for its initialization response.
+                    try {
+                        slots.acquire();
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                        return;
                     }
+                    var client = server.accept();
                     Thread.startVirtualThread(
                             () -> {
                                 try (client;
