@@ -1,0 +1,5 @@
+{
+  "realworld": ["gothinkster/spring-boot-realworld-example-app", "ee17e31aafe733d98c4853c8b9a74d7f2f6c924a"],
+  "petclinic": ["spring-projects/spring-petclinic", "3be767b4d6ebde5e331302c546d31a3e6884737c"],
+  "clinic-rest": ["spring-petclinic/spring-petclinic-rest", "476026ae8bc519b197bc70d55f936b3c6449972d"]
+}

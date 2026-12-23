@@ -1,0 +1,36 @@
+[
+  {
+    "id": "pc1",
+    "project": "petclinic",
+    "kind": "trace",
+    "prompt": "Пользователь открыл HTML-список ветеринаров с номером страницы вне диапазона. Найди обработчик, который перенаправляет его на первую страницу, и тест, который проверяет именно это перенаправление.",
+    "production": ["VetController.showVetList"],
+    "tests": ["VetControllerTests.showVetListRedirectsOutOfBoundsPageToFirstPage"]
+  },
+  {
+    "id": "pc2",
+    "project": "petclinic",
+    "kind": "trace",
+    "prompt": "В форме редактирования владельца пользователь нажимает «Сохранить», ничего не меняя. Найди обработчик отправки формы и существующий тест успешного перенаправления именно при отправке без изменений.",
+    "production": ["OwnerController.processUpdateOwnerForm"],
+    "tests": ["OwnerControllerTests.processUpdateOwnerFormUnchangedSuccess"]
+  },
+  {
+    "id": "pc3",
+    "project": "petclinic",
+    "kind": "edit",
+    "prompt": "При преобразовании введённого в веб-форме названия типа питомца в объект справочника принимай смешанный регистр и игнорируй пробельные символы по краям ввода. Пропускай записи без названия. Возвращай первую подходящую запись без изменения её данных. Для неизвестного типа сохрани прежнюю ошибку с исходной строкой ввода. Формат вывода оставь прежним.",
+    "production": ["PetTypeFormatter.parse"],
+    "tests": [],
+    "file": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java"
+  },
+  {
+    "id": "pc4",
+    "project": "petclinic",
+    "kind": "edit",
+    "prompt": "В валидации веб-формы питомца лимит клички в 30 символов должен считаться по кодовым точкам Unicode. Сейчас эмодзи могут отнимать сразу два места. Ровно 30 кодовых точек допустимы, при 31 нужна прежняя ошибка длины. Сохрани имеющиеся проверки обязательности клички, типа и даты рождения. Измени только существующий метод валидации.",
+    "production": ["PetValidator.validate"],
+    "tests": [],
+    "file": "src/main/java/org/springframework/samples/petclinic/owner/PetValidator.java"
+  }
+]

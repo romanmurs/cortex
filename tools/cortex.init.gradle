@@ -1,0 +1,104 @@
+// Opt-in export for the root of one trusted, single Gradle build.
+import groovy.json.JsonOutput
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardCopyOption
+import org.gradle.api.artifacts.component.ProjectComponentIdentifier
+import org.gradle.api.tasks.SourceSetContainer
+import org.gradle.api.tasks.compile.JavaCompile
+
+gradle.projectsEvaluated { build ->
+    if (build.parent != null) return
+    def root = build.rootProject
+    root.tasks.register('cortexManifest') { task ->
+        task.group = 'help'
+        task.description = 'Export the main and test Java compile environments for Cortex'
+        task.notCompatibleWithConfigurationCache('Inspects resolved classpaths of all Java projects')
+        task.doLast {
+            def output = Path.of(root.providers.gradleProperty('cortexOutput').getOrElse(''))
+            if (!output.absolute) {
+                throw new GradleException('Specify -PcortexOutput=/absolute/path/to/manifest.json')
+            }
+            def base = root.rootDir.canonicalFile.toPath()
+            def rows = []
+            def owners = [:]
+            root.allprojects.toList().sort { it.path }.each { project ->
+                if (!project.pluginManager.hasPlugin('java')) return
+                def sources = project.extensions.getByType(SourceSetContainer)
+                def buildDir = project.layout.buildDirectory.get().asFile.canonicalFile.toPath()
+                ['main', 'test'].each { name ->
+                    def sourceSet = sources.getByName(name)
+                    def compile = project.tasks.named(sourceSet.compileJavaTaskName, JavaCompile).get()
+                    def release = compile.options.release.orNull ?:
+                            JavaVersion.toVersion(compile.sourceCompatibility).majorVersion.toInteger()
+                    if (!(release in [17, 21])) {
+                        throw new GradleException("Cortex supports Java 17 and 21. Found ${release} in ${project.path} ${name}.")
+                    }
+                    def roots = new LinkedHashSet<String>()
+                    sourceSet.java.srcDirs.each { dir ->
+                        def source = dir.canonicalFile.toPath()
+                        if (source.startsWith(buildDir)) return
+                        if (!source.startsWith(base)) {
+                            throw new GradleException("Source root outside the build in ${project.path} ${name}: ${dir}")
+                        }
+                        def relative = base.relativize(source)
+                        if (relative.any { part -> part.toString() in ['build', 'out', 'target',
+                                'generated', 'generated-sources', 'generated-test-sources'] }) return
+                        def path = relative.toString().replace(File.separator, '/')
+                        if (roots.add(path)) {
+                            def previous = owners.put(path, "${project.path} ${name}")
+                            if (previous != null) {
+                                throw new GradleException("Duplicate source root ${path} in ${previous} and ${project.path} ${name}")
+                            }
+                        }
+                    }
+
+                    // Resolve the compile graph, including transitive API edges. Project artifacts
+                    // are represented by their sources even if a stale JAR exists on disk.
+                    def incoming = project.configurations.getByName(sourceSet.compileClasspathConfigurationName).incoming
+                    def projects = new LinkedHashSet<String>()
+                    incoming.resolutionResult.allComponents.each { component ->
+                        def id = component.id
+                        if (id instanceof ProjectComponentIdentifier) {
+                            if (id.build.buildPath != ':') {
+                                throw new GradleException("Composite builds are unsupported: ${id}")
+                            }
+                            if (id.projectPath != project.path) projects.add(id.projectPath)
+                        }
+                    }
+                    def external = incoming.artifactView { view ->
+                        view.componentFilter { id -> !(id instanceof ProjectComponentIdentifier) }
+                    }
+                    def jars = external.files.files.findAll { it.name.endsWith('.jar') }.collect { jar ->
+                        if (!jar.isFile()) throw new GradleException("Missing dependency JAR: ${jar}")
+                        jar.canonicalPath
+                    }
+                    rows.add([
+                        module: project.path,
+                        sourceSet: name,
+                        sourceRoots: roots.toList(),
+                        javaVersion: release,
+                        classpath: jars.unique(),
+                        projectDependencies: projects.toList(),
+                        jdkHome: compile.javaCompiler.get().metadata.installationPath.asFile.canonicalPath
+                    ])
+                }
+            }
+
+            Files.createDirectories(output.parent)
+            def tmp = Files.createTempFile(output.parent, '.cortex-', '.json')
+            try {
+                Files.writeString(tmp, JsonOutput.prettyPrint(JsonOutput.toJson(rows)) + '\n')
+                try {
+                    Files.move(tmp, output, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+                } catch (AtomicMoveNotSupportedException ignored) {
+                    Files.move(tmp, output, StandardCopyOption.REPLACE_EXISTING)
+                }
+            } finally {
+                Files.deleteIfExists(tmp)
+            }
+            task.logger.lifecycle("Cortex exported ${rows.size()} Java source sets to ${output}")
+        }
+    }
+}

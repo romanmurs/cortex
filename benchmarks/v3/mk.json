@@ -1,0 +1,28 @@
+[
+  {
+    "id": "mk1",
+    "kind": "multi",
+    "project": "spring-kafka",
+    "prompt": "Вложенные перехватчики Kafka устанавливают контекст потока по очереди. Если один из них падает, часть контекста остаётся на потоке. Исправь обе составные цепочки потребителя, для отдельных записей и пакетов. В общий интерфейс управления контекстом потока добавь публичный статический метод void clearThreadStates(Consumer<?, ?> consumer, Iterable<? extends ThreadStateProcessor> processors). Он должен выполнить clearThreadState с тем же consumer для каждого элемента в обратном порядке обхода, не меняя коллекцию. Даже при RuntimeException или Error продолжай очистку, затем пробрось первый сбой с остальными в suppressed в порядке возникновения. Не добавляй исключение к самому себе. Те же правила нужны при обычной очистке обеих цепочек. При настройке сохраняй прямой порядок. Если setupThreadState бросает RuntimeException или Error, прекрати настройку, выполни обратную очистку только для успешно настроенных на этом вызове и пробрось исходное исключение настройки. Ошибки отката должны быть доступны через suppressed, допустима вложенность. Вызовы intercept и остальные события оставь без изменений. Ограничься общим интерфейсом и двумя составными перехватчиками, без новых зависимостей.",
+    "files": [
+      "spring-kafka/src/main/java/org/springframework/kafka/listener/ThreadStateProcessor.java",
+      "spring-kafka/src/main/java/org/springframework/kafka/listener/CompositeRecordInterceptor.java",
+      "spring-kafka/src/main/java/org/springframework/kafka/listener/CompositeBatchInterceptor.java"
+    ],
+    "production": ["ThreadStateProcessor.clearThreadState", "CompositeRecordInterceptor.setupThreadState", "CompositeRecordInterceptor.clearThreadState", "CompositeBatchInterceptor.setupThreadState", "CompositeBatchInterceptor.clearThreadState"],
+    "tests": []
+  },
+  {
+    "id": "mk2",
+    "kind": "multi",
+    "project": "spring-kafka",
+    "prompt": "Один Kafka-топик получает текстовые ключи и значения в разных кодировках. Дай возможность настроить кодировку через configure как при записи объектов через toString(), так и при чтении строки пользовательским парсером, в том числе через объединяющий их Serde. В обоих отдельных компонентах объяви public static final String константы CHARSET, KEY_CHARSET и VALUE_CHARSET со значениями spring.message.charset, spring.message.key.charset и spring.message.value.charset соответственно. При isKey=true выбирай настройку ключа, иначе значения. Выбранная настройка приоритетнее общей. Игнорируй неприменимые свойства. Если подходящих свойств нет, сохраняй текущую кодировку. Принимай Charset и строковое имя кодировки. Для null, пустого или неизвестного имени и неверного типа у выбранного свойства бросай IllegalArgumentException, не меняя текущую кодировку. В объединённый Serde добавь public void setCharset(Charset charset), задающий обеим сторонам одну кодировку и отклоняющий null через IllegalArgumentException. Сохрани UTF-8 по умолчанию, существующие настройки заголовков, парсер с заголовками, чтение ByteBuffer и обработку tombstone. Меняй только эти три существующих компонента, используй JDK и имеющиеся зависимости.",
+    "files": [
+      "spring-kafka/src/main/java/org/springframework/kafka/support/serializer/ToStringSerializer.java",
+      "spring-kafka/src/main/java/org/springframework/kafka/support/serializer/ParseStringDeserializer.java",
+      "spring-kafka/src/main/java/org/springframework/kafka/support/serializer/ToFromStringSerde.java"
+    ],
+    "production": ["ToStringSerializer.configure", "ParseStringDeserializer.configure", "ToFromStringSerde.configure"],
+    "tests": []
+  }
+]

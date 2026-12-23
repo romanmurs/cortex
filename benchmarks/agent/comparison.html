@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cortex · Сравнение на Spring-проектах</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e37;--sub:#506973;--paper:#f4f6f5;--line:#d5e0df;--good:#006950;--bad:#9d401e;--accent:#12585a}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1160px;margin:auto;padding:0 28px}
+header{background:#0e3039;color:#faffff;padding:32px 0 34px;border-top:5px solid #78d5bf}
+.about{letter-spacing:.13em;text-transform:uppercase;font:bold 12px/1.6 ui-monospace,monospace;color:#98dbc8}
+h1{font-size:clamp(29px,4.1vw,47px);letter-spacing:-.04em;line-height:1.08;margin:15px 0}
+h2{font-size:23px;margin:0;letter-spacing:-.025em}
+p{margin:7px 0} header p{max-width:920px;color:#d4e5e6}
+main{padding-bottom:60px}
+.filters,.heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px;margin:24px 0 16px}
+.filters{justify-content:flex-start}
+label,.muted,.caption{font-size:14px;color:var(--sub)}
+select{display:block;color:var(--ink);font:inherit;font-weight:600;background:white;padding:10px 24px 10px 12px;border:1px solid #bdcecc;border-radius:6px;max-width:100%;margin-top:5px}
+input{accent-color:var(--accent)}
+#meta{margin-left:auto;align-self:center}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.box,section{border:1px solid var(--line);border-radius:11px;background:white}
+.box{padding:18px 20px}
+.box h3{margin:0;font-weight:550;color:var(--sub);font-size:15px}
+.box strong{font-size:clamp(26px,3vw,34px);display:block;letter-spacing:-.025em;line-height:1.4;margin:5px 0}
+section{padding:20px 24px;margin-top:22px}
+section .heading{margin-top:0}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.hint{margin:14px 0;color:var(--sub);font-size:14px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px}
+td,th{text-align:right;border-top:1px solid #e4ebea;padding:11px 9px}
+th{font-size:13px;font-weight:600;color:var(--sub);border:0}
+td:first-child, th:first-child{text-align:left;padding-left:0}
+.wrap{overflow-x:auto}
+tr:hover td{background:#f8fbfb}
+button{color:var(--accent);font:inherit;font-weight:600;background:transparent;padding:0;border:0;text-align:left;cursor:pointer}
+button:hover{text-decoration:underline}
+b.tag{display:inline-block;font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.02em;background:#e8f1f0;color:#315b5e;padding:3px 6px;border-radius:4px;text-transform:uppercase;margin-right:8px;min-width:53px;text-align:center}
+.rail{display:flex;position:relative;height:12px;width:100%;min-width:104px}
+.rail:after{content:"";position:absolute;left:50%;width:1px;top:-3px;bottom:-3px;background:#819798}
+.bar{border-radius:2px;position:absolute;top:1px;height:10px}
+tr.info td{white-space:normal;text-align:left;padding:14px 20px;background:#eff6f5;overflow-wrap:anywhere;max-width:1px}
+.mono,code{font:13px/1.5 ui-monospace,monospace}
+a{color:var(--accent)}.split{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+ul{padding:0 0 0 19px;margin:10px 0}li{margin:6px 0}
+.note{font-size:15px;color:var(--sub);margin-top:15px}
+#method{padding:24px 0 6px}
+#method p{font-size:15px}
+@media(max-width:750px){main,header>div{padding-left:16px;padding-right:16px}.stats,.split{grid-template-columns:1fr}.stats{gap:7px}.box{padding:12px 15px}.box strong{margin:0}.box h3{float:right}section{padding:16px}.filters{display:grid}.filters label{min-width:0}#meta{margin-left:0}section .heading label{max-width:100%}}
+@media print{body{background:white}.filters{display:none}header{color:var(--ink);background:white}header p,.about{color:var(--sub)}tr{break-inside:avoid}section{border:none;padding:0}td,th{font-size:11px}}
+</style>
+<header><div>
+<div class="about">Cortex 0.1.0-alpha.1 &nbsp; / &nbsp; пилот на Java и Spring</div>
+<h1>Сколько даёт агенту Cortex?</h1>
+<p>Один и тот же Codex решал каждую задачу дважды. В первом режиме были доступны поиск и чтение файлов. Во втором агент начинал с локального Cortex через MCP и мог пользоваться теми же командами.</p>
+</div></header>
+<main>
+<div class="filters">
+<label>Серия<select id="suite"><option value="pairs">Основная · 12 пар</option><option value="extra">Граф · ещё 4 пары</option></select></label>
+<label>Проект<select id="project"><option value="">Все проекты</option><option value="realworld">RealWorld</option><option value="petclinic">Spring Petclinic</option><option value="clinic-rest">Petclinic REST</option></select></label>
+<label>Тип задачи<select id="kind"><option value="">Все задачи</option><option value="trace">Найти метод и тест</option><option value="edit">Изменить поведение</option></select></label>
+<label>Какие токены считать<select id="cost"><option value="total">Весь ввод и вывод</option><option value="fresh_plus_output">Ввод без кэша и вывод</option><option value="output_tokens">Только вывод</option></select></label>
+<span id="meta" class="muted"></span>
+</div>
+<div class="stats" id="stats" aria-live="polite"></div>
+<p class="hint" id="cold"></p><p class="hint" id="scope"></p>
+<section>
+<div class="heading"><h2>Разница по каждой задаче</h2>
+<label>Сравнить<select id="what"><option value="seconds">Время сеанса</option><option value="tokens">Выбранные токены</option><option value="commands">Команды в терминале</option></select></label></div>
+<p class="caption">Нажми на задачу, чтобы увидеть условие и вызовы MCP. Изменение относительно запуска без Cortex. Слева от нуля расход ниже, справа выше.</p>
+<div class="wrap"><table>
+<thead><tr><th>Задача</th><th>Без Cortex</th><th>С Cortex</th><th>Изменение</th><th style="width:19%;text-align:center">− &nbsp; 0 &nbsp; +</th><th>Успех¹</th></tr></thead>
+<tbody id="body"></tbody></table></div>
+<p class="caption" id="wins"></p>
+<p class="caption">¹ Сначала результат без Cortex, затем с Cortex. ✓ — пройдено, × — ошибка.</p>
+</section>
+<section>
+<h2>Куда ушли токены</h2>
+<div class="wrap"><table><thead><tr><th>Счётчик Codex</th><th>Без Cortex</th><th>С Cortex</th><th>Разница</th></tr></thead><tbody id="counts"></tbody></table></div>
+<p class="caption">Кэш входит в суммарный ввод, токены рассуждения входят в вывод. Ввод без кэша и вывод показаны отдельно для анализа. Денежная стоимость зависит от тарифа.</p>
+</section>
+<div id="method" class="split">
+<div><h2>Условия сравнения</h2><p id="methodtext"></p>
+<p>По одному прогону на режим. Очерёдность менялась внутри каждого проекта и типа задач. Для поиска требовались два точных имени. Правки проверялись отдельными JVM-тестами с упрощёнными зависимостями.</p></div>
+<div><h2>Границы вывода</h2><p>Задачи составлены по настоящему коду для этого эксперимента. Два проекта относятся к семейству Petclinic. Доступны только Java-файлы. У всех трёх индексов неполный classpath. Полная сборка приложений не выполнялась.</p>
+<p>Дополнительная серия проверяет полное множество связанных методов с обязательным запросом обхода графа. Её добавили после начала основных прогонов и посчитали отдельно. Время включает запуск CLI, подключение MCP и завершение процесса. Сетевые задержки, кэш провайдера и вариативность ответов влияют на результат. Пилот не измеряет работу в длинной сессии.</p></div>
+</div><div class="note" id="repos"></div>
+</main>
+<script>
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const fmt=(x,n=0)=>x.toLocaleString('ru-RU',{maximumFractionDigits:n,minimumFractionDigits:n});
+const labels={g1:'Редактирование питомца',g2:'Комментарии и подписки',g3:'Влияние изменений записи питомца',g4:'Пакетное чтение подписок',rw1:'Снятие отметки «Избранное»',rw2:'Лента без подписок',rw3:'Адрес статьи из заголовка',rw4:'Ограничение размера страницы',pc1:'Перенаправление при неверной странице',pc2:'Сохранение владельца без правок',pc3:'Поиск типа питомца в форме',pc4:'Длина клички с эмодзи',rest1:'Пагинация и сортировка питомцев',rest2:'Обновление визита без даты',rest3:'Поиск питомца по кличке',rest4:'Сортировка специальностей'};
+const projects={realworld:'RealWorld',petclinic:'Spring Petclinic','clinic-rest':'Petclinic REST'};
+const change=(x,y)=>x===0?null:(y/x-1)*100;
+function pct(x){return x===null?'—':Math.abs(x)<0.05?'≈ 0%':(x>0?'+':x<0?'−':'')+fmt(Math.abs(x),1)+'%'}
+function style(x){return Math.abs(x)<0.05?'':x>0?'bad':x<0?'good':''}
+const ok=x=>x?'✓':'×';
+function show(){
+  const graph=$('suite').value==='extra';
+  $('kind').parentElement.hidden=graph;
+  const pairs=data[$('suite').value].filter(p=>(!$('project').value||p.task.project===$('project').value)&&(graph||!$('kind').value||p.task.kind===$('kind').value));
+  const sum=(m,k)=>pairs.reduce((s,p)=>s+Number(p[m][k]),0);
+  const tokens=$('cost').value;
+  const metric=$('what').value==='tokens'?tokens:$('what').value;
+  const value=(n,m)=>m==='seconds'?fmt(n,1)+' с':fmt(n);
+  const len=pairs.length;
+  $('meta').textContent=len+' пар · '+(2*len)+' сессий';
+  const box=(label,key)=>{
+    const a=sum('base',key),b=sum('cx',key),v=change(a,b);
+    return '<div class="box"><h3>'+label+'</h3><strong class="'+style(v)+'">'+pct(v)+'</strong>'+value(a,key)+' → '+value(b,key)+'</div>'
+  };
+  $('stats').innerHTML=box('Время сеансов','seconds')+box('Токены',tokens)+'<div class="box"><h3>Успешные решения</h3><strong>'+sum('base','ok')+' → '+sum('cx','ok')+'</strong>из '+len+' задач в каждом режиме</div>';
+  const cold=[...new Set(pairs.map(p=>p.task.project))].reduce((s,k)=>s+data.indexes[k].seconds,0);
+  $('cold').textContent='Первичная индексация заняла ещё '+fmt(cold,2)+' с. С учётом одного построения каждого выбранного индекса время с Cortex составит '+fmt(sum('cx','seconds')+cold,1)+' с ('+pct(change(sum('base','seconds'),sum('cx','seconds')+cold))+').';
+  $('scope').textContent=graph?'Дополнительная серия. Агент получает конкретный маршрут или символ, затем проверяет цепочку вызовов или ищет вызывающие методы. В результатах основной серии эти задачи не учитываются.':'В основной серии шесть задач на поиск и шесть на правку кода. Сводка выше показывает время с готовым индексом.';
+  const scale=Math.max(1,...pairs.map(p=>Math.abs(change(p.base[metric],p.cx[metric])||0)));
+  $('body').innerHTML=pairs.map((p,i)=>{
+    const key=p.task.id,a=p.base[metric],b=p.cx[metric],v=change(a,b);
+    const bar='<div class="rail"><span class="bar" style="background:'+(v<0?'#20866e':'#c56339')+';width:'+Math.abs(v)*49/scale+'%;'+(v<0?'right':'left')+':50%"></span></div>';
+    const detail=projects[p.task.project]+' · '+(graph?'Связи методов':p.task.kind==='edit'?'Правка кода':'Поиск метода и теста')+' · '+(p.base.first==='baseline'?'Сначала без Cortex':'Сначала с Cortex');
+    return '<tr><td><button data-row="'+i+'" aria-expanded="false"><b class="tag">'+key+'</b>'+labels[key]+'</button></td><td>'+value(a,metric)+'</td><td>'+value(b,metric)+'</td><td class="'+style(v)+'">'+pct(v)+'</td><td>'+bar+'</td><td>'+ok(p.base.ok)+' / '+ok(p.cx.ok)+'</td></tr>'+
+      '<tr hidden id="info'+i+'" class="info"><td colspan="6"><div class="muted">'+detail+'</div><p>'+p.task.prompt+'</p><p class="mono">'+(graph?p.task.methods:[...p.task.production,...p.task.tests]).join(' · ')+'</p><p class="caption">MCP &nbsp; '+(p.cx.mcp_tools.split(' ').join(' → ')||'—')+'</p></td></tr>';
+  }).join('');
+  document.querySelectorAll('button[data-row]').forEach(btn=>btn.onclick=()=>{const el=$('info'+btn.dataset.row);el.hidden=!el.hidden;btn.setAttribute('aria-expanded',String(!el.hidden))});
+  $('wins').textContent='С Cortex значение ниже в '+pairs.filter(p=>p.cx[metric]<p.base[metric]).length+' из '+len+' пар. Совпадений — '+pairs.filter(p=>p.cx[metric]===p.base[metric]).length+'.';
+  $('counts').innerHTML=Object.entries({input_tokens:'Весь ввод',cached_input_tokens:'Из него в кэше',fresh_input:'Ввод без кэша',output_tokens:'Вывод',total:'Весь ввод и вывод',fresh_plus_output:'Ввод без кэша и вывод'}).map(([k,label])=>{
+    const a=sum('base',k),b=sum('cx',k);return '<tr><td>'+label+'</td><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td><td>'+pct(change(a,b))+'</td></tr>'}).join('');
+}
+$('methodtext').textContent=data.config.codex+' · '+data.config.model+' · '+data.config.effort+'. Отдельная сессия и чистая копия кода на каждый запуск. Лимит '+data.config.timeout+' с.';
+$('repos').innerHTML=Object.entries(data.projects).map(([k,[repo,sha]])=>'<a href="https://github.com/'+repo+'/tree/'+sha+'">'+projects[k]+' @ '+sha.slice(0,7)+'</a>').join(' &nbsp; · &nbsp; ');
+if(!data.extra)$('suite').parentElement.hidden=true;
+document.querySelectorAll('select').forEach(el=>el.onchange=show); show();
+</script>
+</html>

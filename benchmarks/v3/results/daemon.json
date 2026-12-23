@@ -1,0 +1,22 @@
+{
+  "realworld": {
+    "seconds": 2.363,
+    "bind_seconds": 1.916
+  },
+  "petclinic": {
+    "seconds": 2.899,
+    "bind_seconds": 2.425
+  },
+  "clinic-rest": {
+    "seconds": 3.871,
+    "bind_seconds": 3.414
+  },
+  "spring-kafka": {
+    "seconds": 4.258,
+    "bind_seconds": 3.61
+  },
+  "spring-batch": {
+    "seconds": 4.36,
+    "bind_seconds": 3.505
+  }
+}

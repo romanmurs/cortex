@@ -1,0 +1,876 @@
+{
+  "all": {
+    "seconds": {
+      "baseline": 49.431,
+      "cortex": 67.354,
+      "saved": -17.923,
+      "saved_pct": -36.259,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -4.743
+    },
+    "turn_seconds": {
+      "baseline": 43.018,
+      "cortex": 60.905,
+      "saved": -17.887,
+      "saved_pct": -41.58,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -4.791
+    },
+    "total": {
+      "baseline": 194114,
+      "cortex": 326022,
+      "saved": -131908,
+      "saved_pct": -67.954,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -36826.0
+    },
+    "input_tokens": {
+      "baseline": 193307,
+      "cortex": 324915,
+      "saved": -131608,
+      "saved_pct": -68.082,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -36758.5
+    },
+    "cached_input_tokens": {
+      "baseline": 178817,
+      "cortex": 299397,
+      "saved": -120580,
+      "saved_pct": -67.432,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -34089.0
+    },
+    "fresh_input": {
+      "baseline": 14490,
+      "cortex": 25518,
+      "saved": -11028,
+      "saved_pct": -76.108,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -2844.5
+    },
+    "output_tokens": {
+      "baseline": 807,
+      "cortex": 1107,
+      "saved": -300,
+      "saved_pct": -37.175,
+      "wins": 2,
+      "ties": 0,
+      "median_saved": -67.5
+    },
+    "fresh_plus_output": {
+      "baseline": 15297,
+      "cortex": 26625,
+      "saved": -11328,
+      "saved_pct": -74.054,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -2927.0
+    },
+    "commands": {
+      "baseline": 11,
+      "cortex": 7,
+      "saved": 4,
+      "saved_pct": 36.364,
+      "wins": 3,
+      "ties": 1,
+      "median_saved": 1.0
+    },
+    "mcp_calls": {
+      "baseline": 0,
+      "cortex": 8,
+      "saved": -8,
+      "saved_pct": null,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -2.0
+    },
+    "n": 4,
+    "passed": [
+      4,
+      4
+    ],
+    "median_seconds": [
+      12.4135,
+      17.045
+    ],
+    "test_seen_pairs": 0
+  },
+  "project_clinic-rest": {
+    "seconds": {
+      "baseline": 10.826,
+      "cortex": 18.747,
+      "saved": -7.921,
+      "saved_pct": -73.166,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -7.921
+    },
+    "turn_seconds": {
+      "baseline": 8.98,
+      "cortex": 17.33,
+      "saved": -8.35,
+      "saved_pct": -92.984,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -8.35
+    },
+    "total": {
+      "baseline": 41604,
+      "cortex": 95597,
+      "saved": -53993,
+      "saved_pct": -129.778,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -53993
+    },
+    "input_tokens": {
+      "baseline": 41436,
+      "cortex": 95204,
+      "saved": -53768,
+      "saved_pct": -129.762,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -53768
+    },
+    "cached_input_tokens": {
+      "baseline": 36005,
+      "cortex": 86612,
+      "saved": -50607,
+      "saved_pct": -140.555,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -50607
+    },
+    "fresh_input": {
+      "baseline": 5431,
+      "cortex": 8592,
+      "saved": -3161,
+      "saved_pct": -58.203,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -3161
+    },
+    "output_tokens": {
+      "baseline": 168,
+      "cortex": 393,
+      "saved": -225,
+      "saved_pct": -133.929,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -225
+    },
+    "fresh_plus_output": {
+      "baseline": 5599,
+      "cortex": 8985,
+      "saved": -3386,
+      "saved_pct": -60.475,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -3386
+    },
+    "commands": {
+      "baseline": 2,
+      "cortex": 2,
+      "saved": 0,
+      "saved_pct": 0.0,
+      "wins": 0,
+      "ties": 1,
+      "median_saved": 0
+    },
+    "mcp_calls": {
+      "baseline": 0,
+      "cortex": 3,
+      "saved": -3,
+      "saved_pct": null,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -3
+    },
+    "n": 1,
+    "passed": [
+      1,
+      1
+    ],
+    "median_seconds": [
+      10.826,
+      18.747
+    ],
+    "test_seen_pairs": 0
+  },
+  "project_petclinic": {
+    "seconds": {
+      "baseline": 13.698,
+      "cortex": 13.401,
+      "saved": 0.297,
+      "saved_pct": 2.168,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": 0.297
+    },
+    "turn_seconds": {
+      "baseline": 12.301,
+      "cortex": 11.702,
+      "saved": 0.599,
+      "saved_pct": 4.87,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": 0.599
+    },
+    "total": {
+      "baseline": 55080,
+      "cortex": 59343,
+      "saved": -4263,
+      "saved_pct": -7.74,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -4263
+    },
+    "input_tokens": {
+      "baseline": 54856,
+      "cortex": 59179,
+      "saved": -4323,
+      "saved_pct": -7.881,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -4323
+    },
+    "cached_input_tokens": {
+      "baseline": 53324,
+      "cortex": 55119,
+      "saved": -1795,
+      "saved_pct": -3.366,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -1795
+    },
+    "fresh_input": {
+      "baseline": 1532,
+      "cortex": 4060,
+      "saved": -2528,
+      "saved_pct": -165.013,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -2528
+    },
+    "output_tokens": {
+      "baseline": 224,
+      "cortex": 164,
+      "saved": 60,
+      "saved_pct": 26.786,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": 60
+    },
+    "fresh_plus_output": {
+      "baseline": 1756,
+      "cortex": 4224,
+      "saved": -2468,
+      "saved_pct": -140.547,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -2468
+    },
+    "commands": {
+      "baseline": 3,
+      "cortex": 1,
+      "saved": 2,
+      "saved_pct": 66.667,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": 2
+    },
+    "mcp_calls": {
+      "baseline": 0,
+      "cortex": 1,
+      "saved": -1,
+      "saved_pct": null,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -1
+    },
+    "n": 1,
+    "passed": [
+      1,
+      1
+    ],
+    "median_seconds": [
+      13.698,
+      13.401
+    ],
+    "test_seen_pairs": 0
+  },
+  "project_realworld": {
+    "seconds": {
+      "baseline": 24.907,
+      "cortex": 35.206,
+      "saved": -10.299,
+      "saved_pct": -41.35,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -5.1495
+    },
+    "turn_seconds": {
+      "baseline": 21.737,
+      "cortex": 31.873,
+      "saved": -10.136,
+      "saved_pct": -46.63,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -5.068
+    },
+    "total": {
+      "baseline": 97430,
+      "cortex": 171082,
+      "saved": -73652,
+      "saved_pct": -75.595,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -36826.0
+    },
+    "input_tokens": {
+      "baseline": 97015,
+      "cortex": 170532,
+      "saved": -73517,
+      "saved_pct": -75.779,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -36758.5
+    },
+    "cached_input_tokens": {
+      "baseline": 89488,
+      "cortex": 157666,
+      "saved": -68178,
+      "saved_pct": -76.187,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -34089.0
+    },
+    "fresh_input": {
+      "baseline": 7527,
+      "cortex": 12866,
+      "saved": -5339,
+      "saved_pct": -70.931,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -2669.5
+    },
+    "output_tokens": {
+      "baseline": 415,
+      "cortex": 550,
+      "saved": -135,
+      "saved_pct": -32.53,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -67.5
+    },
+    "fresh_plus_output": {
+      "baseline": 7942,
+      "cortex": 13416,
+      "saved": -5474,
+      "saved_pct": -68.925,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -2737.0
+    },
+    "commands": {
+      "baseline": 6,
+      "cortex": 4,
+      "saved": 2,
+      "saved_pct": 33.333,
+      "wins": 2,
+      "ties": 0,
+      "median_saved": 1.0
+    },
+    "mcp_calls": {
+      "baseline": 0,
+      "cortex": 4,
+      "saved": -4,
+      "saved_pct": null,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -2.0
+    },
+    "n": 2,
+    "passed": [
+      2,
+      2
+    ],
+    "median_seconds": [
+      12.4535,
+      17.603
+    ],
+    "test_seen_pairs": 0
+  },
+  "kind_graph": {
+    "seconds": {
+      "baseline": 49.431,
+      "cortex": 67.354,
+      "saved": -17.923,
+      "saved_pct": -36.259,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -4.743
+    },
+    "turn_seconds": {
+      "baseline": 43.018,
+      "cortex": 60.905,
+      "saved": -17.887,
+      "saved_pct": -41.58,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -4.791
+    },
+    "total": {
+      "baseline": 194114,
+      "cortex": 326022,
+      "saved": -131908,
+      "saved_pct": -67.954,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -36826.0
+    },
+    "input_tokens": {
+      "baseline": 193307,
+      "cortex": 324915,
+      "saved": -131608,
+      "saved_pct": -68.082,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -36758.5
+    },
+    "cached_input_tokens": {
+      "baseline": 178817,
+      "cortex": 299397,
+      "saved": -120580,
+      "saved_pct": -67.432,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -34089.0
+    },
+    "fresh_input": {
+      "baseline": 14490,
+      "cortex": 25518,
+      "saved": -11028,
+      "saved_pct": -76.108,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -2844.5
+    },
+    "output_tokens": {
+      "baseline": 807,
+      "cortex": 1107,
+      "saved": -300,
+      "saved_pct": -37.175,
+      "wins": 2,
+      "ties": 0,
+      "median_saved": -67.5
+    },
+    "fresh_plus_output": {
+      "baseline": 15297,
+      "cortex": 26625,
+      "saved": -11328,
+      "saved_pct": -74.054,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -2927.0
+    },
+    "commands": {
+      "baseline": 11,
+      "cortex": 7,
+      "saved": 4,
+      "saved_pct": 36.364,
+      "wins": 3,
+      "ties": 1,
+      "median_saved": 1.0
+    },
+    "mcp_calls": {
+      "baseline": 0,
+      "cortex": 8,
+      "saved": -8,
+      "saved_pct": null,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -2.0
+    },
+    "n": 4,
+    "passed": [
+      4,
+      4
+    ],
+    "median_seconds": [
+      12.4135,
+      17.045
+    ],
+    "test_seen_pairs": 0
+  },
+  "first_baseline": {
+    "seconds": {
+      "baseline": 24.604,
+      "cortex": 34.09,
+      "saved": -9.486,
+      "saved_pct": -38.555,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -4.743
+    },
+    "turn_seconds": {
+      "baseline": 21.26,
+      "cortex": 30.842,
+      "saved": -9.582,
+      "saved_pct": -45.071,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -4.791
+    },
+    "total": {
+      "baseline": 97371,
+      "cortex": 172383,
+      "saved": -75012,
+      "saved_pct": -77.037,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -37506.0
+    },
+    "input_tokens": {
+      "baseline": 96957,
+      "cortex": 171752,
+      "saved": -74795,
+      "saved_pct": -77.142,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -37397.5
+    },
+    "cached_input_tokens": {
+      "baseline": 86078,
+      "cortex": 158702,
+      "saved": -72624,
+      "saved_pct": -84.37,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -36312.0
+    },
+    "fresh_input": {
+      "baseline": 10879,
+      "cortex": 13050,
+      "saved": -2171,
+      "saved_pct": -19.956,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -1085.5
+    },
+    "output_tokens": {
+      "baseline": 414,
+      "cortex": 631,
+      "saved": -217,
+      "saved_pct": -52.415,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -108.5
+    },
+    "fresh_plus_output": {
+      "baseline": 11293,
+      "cortex": 13681,
+      "saved": -2388,
+      "saved_pct": -21.146,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -1194.0
+    },
+    "commands": {
+      "baseline": 5,
+      "cortex": 4,
+      "saved": 1,
+      "saved_pct": 20.0,
+      "wins": 1,
+      "ties": 1,
+      "median_saved": 0.5
+    },
+    "mcp_calls": {
+      "baseline": 0,
+      "cortex": 4,
+      "saved": -4,
+      "saved_pct": null,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -2.0
+    },
+    "n": 2,
+    "passed": [
+      2,
+      2
+    ],
+    "median_seconds": [
+      12.302,
+      17.045
+    ],
+    "test_seen_pairs": 0
+  },
+  "first_cortex": {
+    "seconds": {
+      "baseline": 24.827,
+      "cortex": 33.264,
+      "saved": -8.437,
+      "saved_pct": -33.983,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -4.2185
+    },
+    "turn_seconds": {
+      "baseline": 21.758,
+      "cortex": 30.063,
+      "saved": -8.305,
+      "saved_pct": -38.17,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -4.1525
+    },
+    "total": {
+      "baseline": 96743,
+      "cortex": 153639,
+      "saved": -56896,
+      "saved_pct": -58.811,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -28448.0
+    },
+    "input_tokens": {
+      "baseline": 96350,
+      "cortex": 153163,
+      "saved": -56813,
+      "saved_pct": -58.965,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -28406.5
+    },
+    "cached_input_tokens": {
+      "baseline": 92739,
+      "cortex": 140695,
+      "saved": -47956,
+      "saved_pct": -51.711,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -23978.0
+    },
+    "fresh_input": {
+      "baseline": 3611,
+      "cortex": 12468,
+      "saved": -8857,
+      "saved_pct": -245.278,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -4428.5
+    },
+    "output_tokens": {
+      "baseline": 393,
+      "cortex": 476,
+      "saved": -83,
+      "saved_pct": -21.12,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -41.5
+    },
+    "fresh_plus_output": {
+      "baseline": 4004,
+      "cortex": 12944,
+      "saved": -8940,
+      "saved_pct": -223.277,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -4470.0
+    },
+    "commands": {
+      "baseline": 6,
+      "cortex": 3,
+      "saved": 3,
+      "saved_pct": 50.0,
+      "wins": 2,
+      "ties": 0,
+      "median_saved": 1.5
+    },
+    "mcp_calls": {
+      "baseline": 0,
+      "cortex": 4,
+      "saved": -4,
+      "saved_pct": null,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -2.0
+    },
+    "n": 2,
+    "passed": [
+      2,
+      2
+    ],
+    "median_seconds": [
+      12.4135,
+      16.632
+    ],
+    "test_seen_pairs": 0
+  },
+  "both_correct": {
+    "seconds": {
+      "baseline": 49.431,
+      "cortex": 67.354,
+      "saved": -17.923,
+      "saved_pct": -36.259,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -4.743
+    },
+    "turn_seconds": {
+      "baseline": 43.018,
+      "cortex": 60.905,
+      "saved": -17.887,
+      "saved_pct": -41.58,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -4.791
+    },
+    "total": {
+      "baseline": 194114,
+      "cortex": 326022,
+      "saved": -131908,
+      "saved_pct": -67.954,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -36826.0
+    },
+    "input_tokens": {
+      "baseline": 193307,
+      "cortex": 324915,
+      "saved": -131608,
+      "saved_pct": -68.082,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -36758.5
+    },
+    "cached_input_tokens": {
+      "baseline": 178817,
+      "cortex": 299397,
+      "saved": -120580,
+      "saved_pct": -67.432,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -34089.0
+    },
+    "fresh_input": {
+      "baseline": 14490,
+      "cortex": 25518,
+      "saved": -11028,
+      "saved_pct": -76.108,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -2844.5
+    },
+    "output_tokens": {
+      "baseline": 807,
+      "cortex": 1107,
+      "saved": -300,
+      "saved_pct": -37.175,
+      "wins": 2,
+      "ties": 0,
+      "median_saved": -67.5
+    },
+    "fresh_plus_output": {
+      "baseline": 15297,
+      "cortex": 26625,
+      "saved": -11328,
+      "saved_pct": -74.054,
+      "wins": 1,
+      "ties": 0,
+      "median_saved": -2927.0
+    },
+    "commands": {
+      "baseline": 11,
+      "cortex": 7,
+      "saved": 4,
+      "saved_pct": 36.364,
+      "wins": 3,
+      "ties": 1,
+      "median_saved": 1.0
+    },
+    "mcp_calls": {
+      "baseline": 0,
+      "cortex": 8,
+      "saved": -8,
+      "saved_pct": null,
+      "wins": 0,
+      "ties": 0,
+      "median_saved": -2.0
+    },
+    "n": 4,
+    "passed": [
+      4,
+      4
+    ],
+    "median_seconds": [
+      12.4135,
+      17.045
+    ],
+    "test_seen_pairs": 0
+  },
+  "tools": {
+    "get_task_context": 2,
+    "search_symbols": 2,
+    "get_impact": 2,
+    "index_status": 2
+  },
+  "indexes": {
+    "realworld": {
+      "sourceCount": 116,
+      "nodeCount": 809,
+      "edgeCount": 3576,
+      "vectors": 535,
+      "diagnosticCount": 184,
+      "modelId": "intfloat/multilingual-e5-small@614241f6:qint8:mean-l2:256",
+      "completeness": "partial",
+      "searchMode": "hybrid",
+      "source_sha256": "0f481ef8557132b9333185c81fc8654a22fd09769a887c9430a5f8e741c13d80",
+      "commit": "ee17e31aafe733d98c4853c8b9a74d7f2f6c924a",
+      "seconds": 4.757
+    },
+    "petclinic": {
+      "sourceCount": 50,
+      "nodeCount": 453,
+      "edgeCount": 2140,
+      "vectors": 368,
+      "diagnosticCount": 149,
+      "modelId": "intfloat/multilingual-e5-small@614241f6:qint8:mean-l2:256",
+      "completeness": "partial",
+      "searchMode": "hybrid",
+      "source_sha256": "30fe15c1e834ca32c390f03074784cc8aad940560d4f1ab48790e47304de77d0",
+      "commit": "3be767b4d6ebde5e331302c546d31a3e6884737c",
+      "seconds": 3.98
+    },
+    "clinic-rest": {
+      "sourceCount": 110,
+      "nodeCount": 919,
+      "edgeCount": 5094,
+      "vectors": 750,
+      "diagnosticCount": 161,
+      "modelId": "intfloat/multilingual-e5-small@614241f6:qint8:mean-l2:256",
+      "completeness": "partial",
+      "searchMode": "hybrid",
+      "source_sha256": "ed5ff521d17c00e0c7b12bd447d57d2993a9aa62d1f15280793250d1460570a3",
+      "commit": "476026ae8bc519b197bc70d55f936b3c6449972d",
+      "seconds": 5.14
+    }
+  },
+  "index_seconds": 13.877,
+  "config": {
+    "codex": "codex-cli 0.180.0-alpha.5",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "timeout": 120
+  },
+  "sessions": 8,
+  "status_bytes": 3639,
+  "mcp_text_bytes": 23267,
+  "protocol_ok": 8
+}

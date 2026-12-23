@@ -1,0 +1,31 @@
+name: Java checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java: [21, 25]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - run: python3 -m unittest discover -s benchmarks/agent -p 'test_*.py'
+      - run: python3 -m unittest discover -s benchmarks/resolve -p 'test_*.py'
+      - run: python3 -m unittest discover -s benchmarks/v3 -p 'test_*.py'
+      - run: ./gradlew test :launcher:installDist
+      - run: ./gradlew -p samples/orders test
+      - run: GRADLE="$PWD/gradlew" ./tools/test-manifest.sh
+      - run: |
+          cli=launcher/build/install/cortex/bin/cortex
+          "$cli" index --root samples/orders --lexical
+          "$cli" context --root samples/orders --lexical --route 'POST /orders/{id}/cancel' --verify-inputs
+          "$cli" resolve "cancel order" --root samples/orders --lexical --route 'POST /orders/{id}/cancel' --max-tokens 800

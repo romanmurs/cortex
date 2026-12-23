@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cortex 0.3 · Время, токены и качество решений Codex</title>
+<style>
+:root{--ink:#172e3b;--muted:#536775;--edge:#dce4e7;--paper:#f3f6f7;--dark:#102a38;--accent:#116b6a;--blue:#6c839a;--ok:#00674f;--bad:#a14622;--mint:#9ae6d3}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+main,header>div{max-width:1220px;margin:auto;padding:0 30px}
+header{background:var(--dark);color:white}
+header>div{padding-top:27px}
+.brand,.controls,.head,.legend,.sectionhead,.line,.tabs{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.brand,.head,.sectionhead,.line{justify-content:space-between}
+.brand{font:600 12px ui-monospace,monospace;color:var(--mint);letter-spacing:.075em}
+.logo{display:inline-flex;align-items:center;gap:11px;font-size:15px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3.8vw,46px);letter-spacing:-.043em;line-height:1.13;margin:26px 0 11px}h2{font-size:22px;letter-spacing:-.025em}h3{font-size:15px}
+header p{max-width:940px;font-size:16px;color:#c3d6e0}
+.tabs{margin-top:24px;gap:8px;align-items:stretch}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{border:none;background:none;padding:0}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #efa642;outline-offset:3px}
+.tabs button{font-weight:600;display:flex;align-items:center;gap:10px;padding:13px 18px;border-radius:10px 10px 0 0;background:#234454;color:#e9f4f8}
+.tabs button:hover{background:#345767}.tabs button[aria-pressed=true]{color:var(--ink);background:var(--paper)}
+.tabs span{font-size:12px;min-width:22px;padding:1px 5px;background:#ffffff1a;border-radius:5px}
+.tabs button[aria-pressed=true] span{background:#d6e9e7;color:var(--accent)}
+.controls{padding:21px 0 16px;align-items:flex-end}
+label,small,.muted,.note{font-size:13px;color:var(--muted)}
+select{display:block;color:var(--ink);font-weight:550;font-size:14px;border:1px solid #cbd6db;background:white;border-radius:7px;min-height:39px;padding:7px 10px;margin-top:3px}
+.reset{color:var(--accent);font-weight:600;min-height:39px;padding:0 5px}
+.reset:hover,.task:hover{text-decoration:underline}
+.legend{gap:16px;font-size:13px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--blue)}.legend span:last-child i{background:var(--accent)}
+.head{margin:6px 0 12px}
+.stats,.split,.sourcegrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+article,section,.footnote{background:#fff;border:1px solid var(--edge);border-radius:13px;padding:20px}
+article{display:flex;flex-direction:column;gap:9px}
+strong.number{font-size:clamp(27px,3vw,37px);letter-spacing:-.04em;line-height:1.15}
+.positive{color:var(--ok)}.negative{color:var(--bad)}
+.dual{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 14px;padding-top:3px;font-size:14px;text-align:right}
+.track{background:#edf1f3;border-radius:4px;overflow:hidden}
+.track i{display:block;height:8px;background:var(--blue);border-radius:4px}.track+span+.track i{background:var(--accent)}
+section{margin-top:17px}
+details{margin-top:14px}
+details[open]{background:white;padding:13px 17px;border-radius:12px;border:1px solid var(--edge)}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+#subsets .groupstart td{border-top:2px solid #becdd3}
+.headline{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.headline b{font-weight:650;color:var(--ink)}
+#warning:not(:empty){margin-top:12px;border-left:3px solid #c67138;padding:8px 13px;background:#fff2df}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+th,td{text-align:right;border-top:1px solid var(--edge);padding:11px 9px}
+th{border:none;color:var(--muted);font-size:13px;font-weight:550}
+th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:last-child{padding-right:0}
+tr.data:hover td{background:#f5faf9}
+.scroll{overflow-x:auto;margin:8px 0}
+.summary{font-weight:650}
+.task{font-weight:600;color:#105d64;text-align:left;white-space:normal;display:flex;align-items:center;gap:10px;min-width:230px}
+.task::before{content:"＋";font-size:15px;color:var(--muted)}
+.task[aria-expanded=true]::before{content:"−"}
+.task b{font:600 12px ui-monospace,monospace;text-transform:uppercase;display:block;min-width:49px;text-align:center;padding:4px;border-radius:5px;background:#e6f1ef}
+.detail td{white-space:normal;max-width:1px;background:#f3f8f8;padding:16px!important;overflow-wrap:anywhere}
+.detail p{max-width:940px;margin:6px 0 9px}
+.detail .split{gap:12px;margin:12px 0}
+.detail .split>div{padding:12px;border-radius:7px;background:white}
+.detail code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.rail{position:relative;min-width:110px;height:11px}
+.rail:after{content:"";position:absolute;left:50%;height:17px;top:-3px;border-left:1px solid #93a6b1}
+.rail b{position:absolute;height:11px;border-radius:2px;background:#219376}.rail b.plus{background:#ca7147}
+.split{grid-template-columns:repeat(2,minmax(0,1fr))}
+.split table{font-size:13px}.split th,.split td{padding:9px 5px}
+.note{line-height:1.6;margin-top:8px}
+a{color:var(--accent);text-underline-offset:3px}
+code,.mono{font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.sourcegrid{margin-top:16px}
+.sourcegrid>div{padding:13px 14px;border-radius:9px;background:#f2f6f7}
+.sourcegrid small{display:block;margin-top:4px}
+.footnote{margin:17px 0 40px;font-size:14px;color:var(--muted);line-height:1.6}
+.footnote h3{color:var(--ink);font-size:16px;margin-bottom:8px}
+.footnote p+p{margin-top:9px}
+@media(max-width:980px){.split{grid-template-columns:minmax(0,1fr)}section,article,.footnote{padding:16px}.split>section+section{margin-top:0}.tabs button{padding:12px 14px}}
+@media(max-width:730px){main,header>div{padding-left:15px;padding-right:15px}.stats,.sourcegrid{grid-template-columns:minmax(0,1fr)}.brand{font-size:11px}.tabs{gap:5px;flex-wrap:nowrap}.tabs button{font-size:13px;padding:10px 6px;flex:1;justify-content:center}.tabs span{display:none}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.controls select{width:100%;font-size:13px}.stats{gap:8px}article{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px}article .dual,article small{grid-column:span 2}strong.number{font-size:26px}header p{font-size:14px}.task{min-width:198px}.legend{gap:10px}.split table{font-size:12px}}
+@media print{body{background:white}header{background:white;color:var(--ink)}header p,.brand{color:var(--muted)}.tabs button:not([aria-pressed=true]),.reset{display:none}.tabs button,.tabs button[aria-pressed=true]{color:var(--ink);background:white}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}section,article{padding:10px}tr,.stats{break-inside:avoid}table,th,.task{font-size:11px}.scroll{overflow:visible}.task{min-width:100px}.rail{min-width:50px}*{print-color-adjust:exact}}
+
+#goal{margin-top:20px;padding:20px 24px;border-color:#cddde0;background:linear-gradient(112deg,#fff 40%,#edf6f6)}
+#goal .sectionhead>div{flex:1 1 660px}
+.eyebrow{font:650 11px/1.5 ui-monospace,monospace;letter-spacing:.08em;color:var(--accent);margin-bottom:5px}
+#badge{font-size:14px;font-weight:650;padding:7px 12px;border-radius:20px}
+#badge.ok{color:#005d47;background:#cfefe5}
+#badge.miss{color:#863a1d;background:#fbe2d2}
+#badge.warn{color:#6e510f;background:#ffedc5}
+.goalgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:17px 0 11px}
+.goalgrid div{border-top:1px solid #d5e0e2;padding-top:10px;display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:baseline}
+.goalgrid i{border-radius:50%;font:700 14px/21px -apple-system,sans-serif;text-align:center;width:21px;height:21px}
+.goalgrid i.positive{background:#d7efe5}.goalgrid i.negative{background:#fce3d6}
+.goalgrid small{grid-column:2}.goalgrid b{font-size:15px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stats article{padding:16px;min-width:0}
+.stats h3{line-height:1.35}
+.stats .dual{font-size:13px}
+#filesHeading{white-space:nowrap}
+.coverage{display:inline-flex;align-items:center;gap:3px;font-size:12px}
+.coverage i{width:7px;height:11px;background:#d8e2e4;border-radius:2px}
+.coverage i.found{background:#147c77}.coverage span{margin-left:3px}
+.sourcegrid>div{padding:15px}.sourcegrid .mono{display:inline-block;margin-top:8px}
+.sourcegrid .split{gap:7px;margin:12px 0 0}.sourcegrid .split b{display:block;color:var(--ink)}
+.detail code{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+#cold{font-size:13px;color:var(--muted)}
+@media(max-width:990px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{flex:1;justify-content:center;text-align:center}.goalgrid{gap:10px}}
+@media(max-width:730px){.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding-bottom:8px;margin-top:16px}.tabs button{border-radius:7px;font-size:13px}.tabs span{display:inline}
+.tabs button[aria-pressed=true]{background:#e5f6ef}.goalgrid,.stats{grid-template-columns:minmax(0,1fr)}
+#goal{padding:16px}.goalgrid b{font-size:14px}.goalgrid{margin-top:10px}#badge{font-size:13px}
+.sourcegrid .split{grid-template-columns:1fr 1fr}.stats article{padding:13px 15px}
+#rows .task{min-width:170px}.task b{min-width:37px}.tabs button{gap:5px}.goalgrid small{line-height:1.35}}
+@media print{.controls,.reset{display:none}.goalgrid{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stats article{padding:8px}.stats .dual{font-size:11px}.tabs{gap:0}section{break-inside:avoid}.detail td{max-width:none}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="brand"><div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M22 6L14 10L6 5M14 10V19L22 23M14 19L6 23" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="6" cy="5" r="3"/><circle cx="22" cy="6" r="3"/><circle cx="14" cy="10" r="3"/><circle cx="14" cy="19" r="3"/><circle cx="6" cy="23" r="3"/><circle cx="22" cy="23" r="3"/></g></svg>CORTEX 0.3</div><span>JAVA &amp; SPRING &nbsp; / &nbsp; CODEX</span></div>
+<h1>Сколько времени и токенов нужно агенту</h1>
+<p>Для каждой задачи Codex работал с двумя чистыми копиями одного проекта. В первом режиме он искал код локальными командами, во втором мог также запросить контекст через <code>resolve_task</code>. В половине пар первым запускался режим с Cortex.</p>
+<nav class="tabs" aria-label="Серия эксперимента">
+<button data-series="multi" aria-pressed="true">Правки в трёх файлах <span>6</span></button>
+<button data-series="repeat" aria-pressed="false">Повтор задач <span>12</span></button>
+<button data-series="large" aria-pressed="false">Batch и Kafka <span>8</span></button>
+<button data-series="graph" aria-pressed="false">Граф вызовов <span>4</span></button>
+</nav>
+</div></header>
+<main>
+<noscript>Для просмотра локального отчёта включи JavaScript.</noscript>
+<section id="goal" aria-labelledby="goalTitle">
+<div class="sectionhead"><div><div class="eyebrow">ЦЕЛЬ ДЛЯ ВСЕХ ШЕСТИ НОВЫХ ЗАДАЧ</div>
+<h2 id="goalTitle">Снизить расход токенов минимум на 30%, ускорить работу и сохранить качество</h2></div>
+<span id="badge"></span></div>
+<div class="goalgrid" id="checks"></div>
+<p class="note" id="gateInfo"></p>
+</section>
+<div class="controls">
+<label>Проект<select id="project"></select></label>
+<label id="kindLabel">Тип задачи<select id="kind"><option value="">Все задачи</option><option value="trace">Метод и тест</option><option value="edit">Правка кода</option></select></label>
+<label>Порядок сеансов<select id="first"><option value="">Любой порядок</option><option value="baseline">Сначала без Cortex</option><option value="cortex">Сначала с Cortex</option></select></label>
+<label>Проверка решений<select id="valid"><option value="">Все пары</option><option value="both">Оба верны</option><option value="miss">Есть ошибка</option></select></label>
+<button class="reset" id="reset">Сбросить фильтры</button>
+</div>
+<div class="head"><div id="size" aria-live="polite"></div><div class="legend"><span><i></i>Без Cortex</span><span><i></i>С Cortex</span></div></div>
+<div id="results">
+<div class="stats" id="stats"></div>
+<p class="headline" id="cold"></p>
+<div id="warning" role="status"></div>
+<details id="groups">
+<summary>Сравнить группы задач</summary>
+<div class="scroll"><table>
+<thead><tr><th>Группа</th><th>Пар</th><th>Верно</th><th>Время сеансов</th><th>Все токены</th><th>Без кэша + вывод</th></tr></thead>
+<tbody id="subsets"></tbody>
+</table></div>
+<p class="note">Сравнение успешных решений идёт от запуска без Cortex к запуску с Cortex. Для времени и токенов показано изменение суммы. Группы пересекаются, их нельзя складывать.</p>
+</details>
+<section>
+<div class="sectionhead"><div><h2>Разница по задачам</h2><p class="note">Раскрой строку, чтобы увидеть условие, ответы агента и вызовы MCP.</p></div>
+<label>Метрика<select id="metric">
+<option value="total">Все токены</option><option value="seconds">Время сеанса</option><option value="fresh_plus_output">Ввод без кэша и вывод</option><option value="fresh_input">Ввод без кэша</option><option value="output_tokens">Вывод</option><option value="commands">Команды в терминале</option></select></label></div>
+<div class="scroll"><table>
+<thead><tr><th>Задача</th><th>Без Cortex</th><th>С Cortex</th><th>Изменение</th><th style="width:18%;text-align:center">− &nbsp;&nbsp; 0 &nbsp;&nbsp; +</th><th id="filesHeading">Файлы²</th><th>Верно¹</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<p class="note" id="wins"></p>
+<h3 style="margin-top:20px">Что нашёл первый успешный вызов resolve_task</h3>
+<p id="hits" class="note"></p>
+<p class="note">¹ В паре отметок слева показан результат проверки без Cortex, справа с Cortex. Галочка означает успех. Для времени и токенов отрицательное изменение означает экономию.</p>
+</section>
+<div class="split">
+<section><h2>Расход токенов</h2>
+<div class="scroll"><table><thead><tr><th>Метрика</th><th>Без Cortex</th><th>С Cortex</th><th>Разница</th></tr></thead><tbody id="tokens"></tbody></table></div>
+<p class="note">Кэш входит в суммарный ввод, рассуждения входят в вывод. В строке «Без кэша + вывод» из общего числа токенов вычтен кэшированный ввод. Денежная стоимость зависит от тарифа.</p>
+</section>
+<section><h2>Время и действия</h2>
+<div class="scroll"><table><thead><tr><th>Метрика</th><th>Без Cortex</th><th>С Cortex</th><th>Разница</th></tr></thead><tbody id="timing"></tbody></table></div>
+<p class="note" id="protocol"></p>
+</section>
+</div>
+<section><h2>Подготовка проектов</h2>
+<p class="note">Для каждого выбранного проекта учитываем одну индексацию и один запуск фонового процесса Cortex с прогревом. Время подготовки измеряли отдельно и прибавляли к сумме сеансов. Для разных серий могли использоваться одни и те же процессы, поэтому время подготовки между сериями не суммируется. Ссылки ведут на версии исходников, которые получил агент.</p>
+<div class="sourcegrid" id="repos"></div>
+
+</section>
+</div>
+<div class="footnote split">
+<div><h3>Как проводили проверку</h3><p id="method"></p><p id="conditions"></p></div>
+<div><h3>Как читать результат</h3><p>Задачи составлены по коду открытых проектов. Для каждой есть одно наблюдение на режим. На результат влияют задержки сети, повторное использование кэша и порядок запусков. Серии показаны отдельно.</p>
+<p>Сравни расход вместе с числом правильных решений. Для сравнения только успешных пар выбери «Оба верны». Такой фильтр исключает случаи, когда ошибся хотя бы один агент.</p></div>
+</div>
+</main>
+<script>
+const data=/*DATA*/null;
+
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(x,n=0)=>x.toLocaleString('ru-RU',{minimumFractionDigits:n,maximumFractionDigits:n});
+const sec=x=>fmt(x,2)+' с';
+const percent=(a,b)=>a===0?null:100*(b-a)/a;
+const sign=x=>x>0?'+':x<0?'−':'';
+const pct=x=>x===null?'—':Math.abs(x)<0.05?'≈ 0%':sign(x)+fmt(Math.abs(x),1)+'%';
+const tone=x=>x===null||Math.abs(x)<0.05?'':x>0?'negative':'positive';
+const verdict=x=>x?'<span class="positive" aria-label="Верно">✓</span>':'<span class="negative" aria-label="Ошибка">×</span>';
+const projects={realworld:'RealWorld',petclinic:'Spring Petclinic','clinic-rest':'Petclinic REST','spring-batch':'Spring Batch','spring-kafka':'Spring Kafka'};
+const titles={
+mk1:'Откат контекста перехватчиков',mk2:'Кодировки ключей и значений',
+mb1:'Переименование параметров запуска',mb2:'Атомарное чтение порции данных',
+mr1:'Общий лимит страницы',mr2:'Нормализация тегов статьи',
+rw1:'Удаление статьи из избранного',rw2:'Лента без подписок',rw3:'Адрес статьи из заголовка',rw4:'Лимит статей на странице',
+pc1:'Номер страницы вне диапазона',pc2:'Сохранение владельца без правок',pc3:'Ввод типа питомца',pc4:'Длина клички с эмодзи',
+rest1:'Постраничный список питомцев',rest2:'Обновление визита без даты',rest3:'Поиск питомца по кличке',rest4:'Сортировка специальностей',
+b1:'Возобновление чтения со второй страницы',b2:'Конфликт параметров задания',b3:'Кавычки внутри поля',b4:'Граница многострочного JSON',
+k1:'Исчерпание кэша суффиксов',k2:'Истечение срока повторов',k3:'Тайм-аут отправки сообщения',k4:'Переполнение суммы задержек',
+g1:'Редактирование питомца',g2:'Комментарии и подписки',g3:'Влияние изменений записи питомца',g4:'Пакетное чтение подписок'};
+const kinds={multi:'Правки в трёх файлах',edit:'Правка кода',trace:'Поиск метода и теста',graph:'Связи методов'};
+let suite='multi';
+const seriesButtons=document.querySelectorAll('button[data-series]');
+function choose(key){
+  suite=key;
+  for(const button of seriesButtons)button.setAttribute('aria-pressed',String(button.dataset.series===suite));
+  $('project').innerHTML='<option value="">Все проекты</option>'+Object.keys(data[suite].indexes).map(k=>'<option value="'+esc(k)+'">'+esc(projects[k]||k)+'</option>').join('');
+  $('kindLabel').hidden=suite==='graph'||suite==='multi';
+  $('goal').hidden=suite!=='multi';
+  $('filesHeading').hidden=suite!=='multi';
+  for(const id of ['project','kind','first','valid'])$(id).value='';
+  render();
+}
+function selectPairs(){
+  const both=p=>p.baseline.passed&&p.cortex.passed;
+  return data[suite].pairs.filter(p=>
+    (!$('project').value||$('project').value===p.task.project)&&
+    (!$('kind').value||$('kind').value===p.task.kind)&&
+    (!$('first').value||$('first').value===p.baseline.first)&&
+    (!$('valid').value||($('valid').value==='both')===both(p)));
+}
+function metricCard(title,a,b,unit,foot,quality=false){
+  const rate=percent(a,b),scale=Math.max(a,b,1);
+  const number=quality?fmt(a)+' → '+fmt(b):pct(rate);
+  const color=quality?tone(a-b):tone(rate);
+  const bars=[a,b].map(x=>'<div class="track"><i style="width:'+100*x/scale+'%"></i></div><span>'+unit(x)+'</span>').join('');
+  return '<article><h3>'+title+'</h3><strong class="number '+color+'">'+number+'</strong>'+
+    '<div class="dual">'+bars+'</div><small>'+foot+'</small></article>';
+}
+function line(title,a,b,unit=fmt,highlight=false){
+  const delta=percent(a,b);
+  return '<tr class="'+(highlight?'summary':'')+'"><td>'+title+'</td><td>'+unit(a)+'</td><td>'+unit(b)+
+    '</td><td class="'+tone(delta)+'">'+pct(delta)+'</td></tr>';
+}
+function outcome(label,r){
+  let answer=r.answer||'—';
+  try{
+    const reply=JSON.parse(answer);
+    const names=reply.files||reply.methods||[reply.production,reply.test].filter(Boolean);
+    if(Array.isArray(names)&&names.length)answer=names.join('\n');
+  }catch{}
+  return '<div><b>'+label+' &nbsp; '+verdict(r.passed)+'</b><p>'+sec(r.seconds)+' · всего токенов '+fmt(r.total)+' · без кэша с выводом '+fmt(r.fresh_plus_output)+' · команд '+fmt(r.commands)+'</p>'+
+    '<code>'+esc(answer)+'</code>'+(r.passed?'':'<p class="note">'+esc(r.check)+'</p>')+'</div>';
+}
+function coverage(record){
+  const found=record.files_hit,total=record.files_total;
+  const bars=Array.from({length:total},(_,i)=>'<i class="'+(i<found?'found':'')+'"></i>').join('');
+  return '<span class="coverage">'+bars+'<span>'+found+'/'+total+'</span></span>';
+}
+function taskRow(p,i,metric,scale){
+  const task=p.task,a=p.baseline[metric],b=p.cortex[metric],v=percent(a,b);
+  const display=metric==='seconds'?sec:fmt;
+  const bar='<div class="rail" aria-hidden="true"><b class="'+(v>0?'plus':'')+'" style="width:'+
+    (Math.abs(v||0)*49/scale)+'%;'+(v<0?'right':'left')+':50%"></b></div>';
+  const brief=[projects[task.project]||task.project,kinds[task.kind],p.baseline.first==='baseline'?'Сначала без Cortex':'Сначала с Cortex'].join(' · ');
+  const multi=task.kind==='multi';
+  const fileCell=multi?'<td>'+coverage(p.cortex)+'</td>':'';
+  const hitText=multi?'Число целевых файлов в первом ответе — '+p.cortex.files_hit+' из '+p.cortex.files_total+'.':
+    (p.cortex.snippet_hit?'В ответ включён фрагмент нужного метода.':'Среди фрагментов нет нужного метода.');
+  const reference=task.methods||[...(task.production||[]),...(task.tests||[])];
+  const toolNames=p.cortex.mcp_tools.trim().split(/\s+/).filter(Boolean).join(' → ')||'вызовов нет';
+  return '<tr class="data"><td><button class="task" data-row="'+i+'" aria-controls="info'+i+'" aria-expanded="false">'+
+    '<b>'+esc(task.id)+'</b>'+esc(titles[task.id]||task.id)+'</button></td><td>'+display(a)+'</td><td>'+display(b)+
+    '</td><td class="'+tone(v)+'">'+pct(v)+'</td><td>'+bar+'</td>'+fileCell+'<td>'+verdict(p.baseline.passed)+' / '+verdict(p.cortex.passed)+'</td></tr>'+
+    '<tr class="detail" hidden id="info'+i+'"><td colspan="'+(multi?7:6)+'"><small>'+esc(brief)+'</small><p>'+esc(task.prompt)+'</p>'+
+    '<small>Ориентиры проверки</small><code>'+esc(reference.join(' · '))+'</code>'+
+    (multi?'<p><small>Проверяемые файлы</small><code>'+esc(task.files.join('\n'))+'</code></p>':'')+
+    '<div class="split">'+outcome('Без Cortex',p.baseline)+outcome('С Cortex',p.cortex)+'</div>'+
+    '<div class="mono">Вход &nbsp; '+esc(p.cortex.entry||'—')+' · '+esc(p.cortex.selection||'—')+' · '+esc(p.cortex.search||'—')+'</div>'+
+    '<small>'+esc(hitText)+
+    (task.kind==='trace'?(p.cortex.test_hit?' Нужный тест есть в списке.':' Нужного теста нет в списке.'):'')+'</small>'+
+    '<div class="mono">MCP &nbsp; '+esc(toolNames)+(p.cortex.focus?' · focus='+esc(p.cortex.focus):'')+'</div><small>Успешных вызовов MCP '+fmt(p.cortex.mcp_ok)+' из '+fmt(p.cortex.mcp_calls)+
+    ' · Текст ответов '+fmt(p.cortex.mcp_text_bytes)+' байт</small></td></tr>';
+}
+function subgroups(pairs){
+  const out=[];
+  function add(label,group,first){
+    const sum=(mode,key)=>group.reduce((s,p)=>s+Number(p[mode][key]),0);
+    const cell=key=>{
+      const delta=percent(sum('baseline',key),sum('cortex',key));
+      return '<td class="'+tone(delta)+'">'+pct(delta)+'</td>';
+    };
+    out.push('<tr class="'+(first?'groupstart':'')+'"><td>'+esc(label)+'</td><td>'+group.length+'</td>'+
+      '<td>'+sum('baseline','passed')+' → '+sum('cortex','passed')+'</td>'+
+      cell('seconds')+cell('total')+cell('fresh_plus_output')+'</tr>');
+  }
+  for(const [key,labels] of [['project',projects],['kind',kinds],['first',{baseline:'Сначала без Cortex',cortex:'Сначала с Cortex'}]]){
+    const parts=Object.entries(labels).map(([v,label])=>[label,pairs.filter(p=>(key==='first'?p.baseline.first:p.task[key])===v)]).filter(([,group])=>group.length);
+    if(parts.length>1)parts.forEach(([label,group],i)=>add(label,group,i===0&&out.length>0));
+  }
+  const both=pairs.filter(p=>p.baseline.passed&&p.cortex.passed);
+  if(both.length&&both.length<pairs.length)add('Оба решения верны',both,out.length>0);
+  $('groups').hidden=!out.length;
+  $('subsets').innerHTML=out.join('');
+}
+function projectCosts(series,pairs){
+  const keys=[...new Set(pairs.map(p=>p.task.project))];
+  const sum=field=>keys.reduce((amount,key)=>amount+series.indexes[key][field],0);
+  return {keys,index:sum('seconds'),daemon:sum('daemon')};
+}
+function showGoal(){
+  const s=data.multi,all=s.pairs,cost=projectCosts(s,all);
+  const sum=(mode,key)=>all.reduce((total,p)=>total+Number(p[mode][key]),0);
+  const both=key=>['baseline','cortex'].map(mode=>sum(mode,key));
+  const [a,b]=both('total'),[t,u]=both('seconds'),[p,q]=both('passed');
+  const cold=u+cost.index+cost.daemon;
+  const limit=Math.floor(7*a/10);
+  const tokenOK=a>0&&b<=limit, speedOK=Math.round(u*1000)<Math.round(t*1000), qualityOK=q>=p;
+  const valid=all.every(pair=>pair.baseline.protocol_ok&&pair.cortex.protocol_ok&&
+    pair.cortex.mcp_tools.split(/\s+/).includes('resolve_task'));
+  const goalReached=tokenOK&&speedOK&&qualityOK;
+  const verdict=$('badge');
+  verdict.className=valid?(goalReached?'ok':'miss'):'warn';
+  verdict.textContent=!valid?'Есть отклонения от протокола':goalReached?'Цель достигнута':'Цель не достигнута';
+  const check=(ok,name,detail)=>'<div><i class="'+(ok?'positive':'negative')+'" aria-label="'+
+    (ok?'Выполнено':'Не выполнено')+'">'+(ok?'✓':'×')+'</i><b>'+name+'</b><small>'+detail+'</small></div>';
+  $('checks').innerHTML=check(tokenOK,'Все токены · '+pct(percent(a,b)),fmt(a)+' → '+fmt(b)+' · предел '+fmt(limit))+
+    check(speedOK,'Время сеансов · '+pct(percent(t,u)),sec(t)+' → '+sec(u)+' · быстрее с готовым сервисом')+
+    check(qualityOK,'Верные решения · '+p+' → '+q,'Число успешных решений не должно снижаться');
+  const lost=all.filter(pair=>pair.baseline.passed&&!pair.cortex.passed).map(pair=>pair.task.id.toUpperCase());
+  const coldOK=qualityOK&&tokenOK&&Math.round(cold*1000)<Math.round(t*1000);
+  $('gateInfo').textContent='Критерии рассчитаны по суммам всей серии и не меняются при фильтрации. '+
+    'С учётом подготовки время с Cortex составляет '+sec(cold)+' ('+pct(percent(t,cold))+'). '+
+    (valid?'При холодном старте цель '+(coldOK?'достигнута. ':'не достигнута. '):'')+
+    (lost.length?'Только без Cortex пройдены '+lost.join(', ')+'.':'');
+}
+function render(){
+  const series=data[suite],pairs=selectPairs(),n=pairs.length,c=series.config;
+  const dates=series.pairs.flatMap(p=>[p.baseline.start,p.cortex.start]).map(x=>x.slice(0,10)).sort();
+  const day=dates[0]+(dates[0]===dates.at(-1)?'':' — '+dates.at(-1));
+  $('method').textContent=day+' UTC · '+c.model+' · '+c.effort+' · '+c.codex+' · Cortex '+c.cortex+'. На сеанс отводилось '+fmt(Number(c.timeout))+' с. Каждый запуск начинался с отдельной копии кода.';
+  $('conditions').textContent=suite==='multi'?
+    'Для каждой новой задачи требовалось изменить три существующих файла. Проверяли набор файлов и поведение в изолированных пробах JVM. Полную сборку и интеграцию со сторонними сервисами не проверяли.':
+    suite==='graph'?
+    'В этой серии агент устанавливал связи вызовов по маршруту или символу. Требовалось точное совпадение множества методов.':
+    (suite==='repeat'?'Здесь заново измерены оба режима на задачах первого пилота. Два проекта относятся к семейству Petclinic. ':'В этой серии использовались исходники Spring Batch и Spring Kafka. ')+
+    'Для поиска проверяли имена метода и теста, для правок запускали отдельные проверки поведения на JVM. Полную сборку проектов не оценивали.';
+  $('size').textContent=n?'Выбрано пар — '+n+' из '+series.pairs.length+' · Сеансов — '+(n*2):'По выбранным условиям нет пар. Измени фильтры или сбрось их.';
+  $('results').hidden=!n;
+  if(!n)return;
+  subgroups(pairs);
+  const totals=k=>['baseline','cortex'].map(mode=>pairs.reduce((s,p)=>s+Number(p[mode][k]),0));
+  const [a,b]=totals('seconds'), [at,bt]=totals('total'), [ap,bp]=totals('passed');
+  const costs=projectCosts(series,pairs);
+  const projectsShown=costs.keys;
+  const cold=b+costs.index+costs.daemon;
+  const diff=(a,b,unit)=>sign(b-a)+unit(Math.abs(b-a));
+  const med=mode=>{const t=pairs.map(p=>p[mode].seconds).sort((a,b)=>a-b);return (t[Math.floor(n/2)]+t[Math.floor((n-1)/2)])/2};
+  $('stats').innerHTML=metricCard('Все токены',at,bt,fmt,diff(at,bt,fmt)+' с учётом кэша')+
+    metricCard('Время сеансов',a,b,sec,diff(a,b,sec)+' с готовым сервисом')+
+    metricCard('Холодный старт',a,cold,sec,diff(a,cold,sec)+' с учётом подготовки')+
+    metricCard('Верные решения',ap,bp,x=>fmt(x)+' из '+n,'Оба режима прошли проверку для '+pairs.filter(p=>p.baseline.passed&&p.cortex.passed).length+' из '+n+' задач',true);
+  $('cold').innerHTML='Расчёт холодного старта для выбранных задач · сеансы с Cortex <b>'+sec(b)+
+    '</b> + индексация <b>'+sec(costs.index)+'</b> + запуск фоновых процессов <b>'+sec(costs.daemon)+
+    '</b> = <b>'+sec(cold)+'</b>. Подготовка учитывается один раз на проект.';
+  const protocol=pairs.filter(p=>p.baseline.protocol_ok&&p.cortex.protocol_ok).length;
+  const resolve=pairs.filter(p=>p.cortex.mcp_tools.split(/\s+/).includes('resolve_task')).length;
+  $('warning').textContent=(protocol<n||resolve<n)?
+    'Проверь соблюдение протокола. Вызов resolve_task зафиксирован в '+resolve+' из '+n+' сеансов с Cortex. Все наблюдения оставлены в сводке.':'';
+  const m=$('metric').value,scale=Math.max(1,...pairs.map(p=>Math.abs(percent(p.baseline[m],p.cortex[m])||0)));
+  $('rows').innerHTML=pairs.map((p,i)=>taskRow(p,i,m,scale)).join('');
+  const lower=pairs.filter(p=>p.cortex[m]<p.baseline[m]).length;
+  const ties=pairs.filter(p=>p.cortex[m]===p.baseline[m]).length;
+  $('wins').textContent='Значение с Cortex ниже в '+lower+' из '+n+' пар. Выше — '+(n-lower-ties)+'. Совпало — '+ties+'.';
+  const traces=pairs.filter(p=>p.task.kind==='trace');
+  const hits=key=>pairs.filter(p=>p.cortex[key]).length;
+  const fileHits=pairs.reduce((k,p)=>k+p.cortex.files_hit,0);
+  const totalFiles=pairs.reduce((k,p)=>k+p.cortex.files_total,0);
+  const allFound=pairs.filter(p=>p.cortex.files_hit===p.cortex.files_total).length;
+  $('hits').textContent=suite==='multi'?
+    '² Среди фрагментов и указанных мест в коде нашлось '+fileHits+' из '+totalFiles+' целевых файлов в выбранных задачах. В ответ попали все три файла в '+allFound+' из '+n+' случаев. В каждой задаче файлы учитываются отдельно.':
+    (suite==='graph'?'Хотя бы один из запрошенных методов найден во фрагментах в '+hits('snippet_hit')+' из '+n+' случаев. Входной маршрут или символ может не входить в искомое множество.':
+    'Целевой метод выбран точкой входа в '+hits('entry_hit')+' из '+n+' случаев. Среди фрагментов он есть в '+hits('snippet_hit')+' из '+n+'. '+
+    (traces.length?'В задачах на поиск нужный тест попал в список в '+hits('test_hit')+' из '+traces.length+' случаев. ':'')+
+    'Названия сверялись по классу и методу. Агент мог дополнительно читать файлы.');
+  $('tokens').innerHTML=Object.entries({input_tokens:'Весь ввод',cached_input_tokens:'Из него в кэше',fresh_input:'Ввод без кэша',output_tokens:'Вывод',fresh_plus_output:'Без кэша + вывод',total:'Весь ввод + вывод'})
+    .map(([k,t])=>line(t,...totals(k),fmt,k==='total'||k==='fresh_plus_output')).join('');
+  $('timing').innerHTML=line('Сеансы',a,b,sec,true)+line('Холодный старт',a,cold,sec,true)+
+    line('Медиана сеанса',med('baseline'),med('cortex'),sec)+line('Команды',...totals('commands'))+
+    line('Вызовы MCP',...totals('mcp_calls'))+line('Текст MCP, байт',...totals('mcp_text_bytes'));
+  $('protocol').textContent='Индекс и успешный вызов resolve_task подтверждены в '+protocol+' из '+n+' пар. Первым действием он был в '+hits('first_action')+' из '+n+'. Время сеанса включает запуск CLI, подключение MCP к уже работающему сервису для режима с Cortex и завершение процесса. Подготовка рабочих копий и внешнее оценивание в эти замеры не входят.';
+  $('repos').innerHTML=projectsShown.map(key=>{
+    const ix=series.indexes[key];
+    return '<div><div class="line"><strong>'+esc(projects[key]||key)+'</strong><b>'+sec(ix.seconds+ix.daemon)+'</b></div><small>'+
+      (ix.sources?fmt(ix.sources)+' Java-файлов · ':'')+esc(({partial:'есть диагностика',complete:'нет диагностик'})[ix.completeness]||ix.completeness)+'</small>'+
+      '<div class="split"><small>Индексация<b>'+sec(ix.seconds)+'</b></small><small>Запуск сервиса<b>'+sec(ix.daemon)+'</b></small></div>'+
+      '<a class="mono" href="https://github.com/'+ix.repo+'/tree/'+ix.sha+'" target="_blank" rel="noopener noreferrer">'+ix.sha.slice(0,9)+' ↗</a></div>';
+  }).join('');
+}
+for(const button of seriesButtons)button.onclick=()=>choose(button.dataset.series);
+for(const el of document.querySelectorAll('select'))el.onchange=render;
+$('reset').onclick=()=>choose(suite);
+$('rows').addEventListener('click',e=>{
+  const button=e.target.closest('button[data-row]');
+  if(!button)return;
+  const row=$('info'+button.dataset.row);
+  row.hidden=!row.hidden;
+  button.setAttribute('aria-expanded',String(!row.hidden));
+});
+showGoal();
+choose('multi');
+</script>
+</body>
+</html>

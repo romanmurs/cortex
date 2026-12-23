@@ -1,0 +1,28 @@
+[
+  {
+    "id": "mb1",
+    "kind": "multi",
+    "project": "spring-batch",
+    "prompt": "При миграции пакетных заданий нужно переименовывать параметры запуска без потери типа, значения и признака участия в идентификации. Расширь публичный API в трёх местах. У отдельного параметра добавь withName(String newName), возвращающий параметр того же обобщённого типа. У неизменяемого набора и его построителя добавь renameParameter(String oldName, String newName). Набор возвращает результат того же типа, оставляя исходный набор нетронутым. Построитель меняет своё состояние и возвращает себя. Имена сравниваются точно, с учётом регистра. Любое переданное имя null, пустое или состоящее только из пробельных символов должно вызывать IllegalArgumentException до поиска. Если исходного имени нет или имена совпадают, состояние не меняется. При попытке переименовать существующий параметр в имя другого параметра выбрасывай IllegalArgumentException без частичного изменения. Сохрани остальные параметры и ранее созданные снимки. Меняй только три соответствующих производственных типа, без новых зависимостей.",
+    "files": [
+      "spring-batch-core/src/main/java/org/springframework/batch/core/job/parameters/JobParameter.java",
+      "spring-batch-core/src/main/java/org/springframework/batch/core/job/parameters/JobParameters.java",
+      "spring-batch-core/src/main/java/org/springframework/batch/core/job/parameters/JobParametersBuilder.java"
+    ],
+    "production": ["JobParameter.withName", "JobParameters.renameParameter", "JobParametersBuilder.renameParameter"],
+    "tests": []
+  },
+  {
+    "id": "mb2",
+    "kind": "multi",
+    "project": "spring-batch",
+    "prompt": "В многопоточном шаге нужна атомарная выборка порции элементов. Расширь базовый функциональный интерфейс чтения элементов методом по умолчанию List<T> readBatch(int maxItems) throws Exception. Для maxItems <= 0 выбрасывай IllegalArgumentException до чтения. Возвращай элементы по порядку до лимита или первого null, без самого null и без чтения наперёд. На исчерпанном источнике возвращай пустой список. Исключения чтения передавай без обёртки. В двух существующих синхронизированных декораторах чтения, обычном и с поддержкой состояния потока, переопредели новый метод. Для допустимого лимита вызывай пакетную операцию текущего делегата ровно один раз с тем же лимитом. На всё время вызова исключи одновременные одиночные и пакетные чтения через тот же декоратор, а у потокового варианта также обновление состояния. После ошибки другие потоки должны снова иметь доступ. Сохрани остальные контракты и совместимость с лямбдами. Измени только интерфейс и эти два декоратора, без новых зависимостей.",
+    "files": [
+      "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/ItemReader.java",
+      "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/SynchronizedItemReader.java",
+      "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/SynchronizedItemStreamReader.java"
+    ],
+    "production": ["ItemReader.readBatch", "SynchronizedItemReader.readBatch", "SynchronizedItemStreamReader.readBatch"],
+    "tests": []
+  }
+]

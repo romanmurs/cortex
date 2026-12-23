@@ -1,0 +1,36 @@
+[
+  {
+    "id": "rest1",
+    "project": "clinic-rest",
+    "kind": "trace",
+    "prompt": "В версии API с постраничной выдачей питомцев найди конкретный метод REST-контроллера, который задаёт сортировку по идентификатору, и существующий HTTP-тест, проверяющий содержимое страницы и общее число элементов.",
+    "production": ["PetRestControllerV2.listPetsPage"],
+    "tests": ["V2RestControllersTests.testGetPetsPageSuccess"]
+  },
+  {
+    "id": "rest2",
+    "project": "clinic-rest",
+    "kind": "trace",
+    "prompt": "При изменении уже существующего визита без даты клиент получает HTTP 400. Найди в REST-контроллере метод операции обновления, который вызвался бы при валидном запросе, и тест, проверяющий поле даты в теле ошибки для этой операции.",
+    "production": ["VisitRestControllerV1.updateVisit"],
+    "tests": ["VisitRestControllerV1Tests.testUpdateVisitWithoutDateShouldReturnBadRequest"]
+  },
+  {
+    "id": "rest3",
+    "project": "clinic-rest",
+    "kind": "edit",
+    "prompt": "В доменной модели исправь поиск питомца владельца по кличке. Запрос null, пустая строка и строка только из пробелов должны давать null. Пропускай питомцев без клички. Игнорируй регистр и пробелы по краям как в запросе, так и в сохранённой кличке. Сохрани возможность исключить новых питомцев и не меняй сами данные. Измени только тело существующего метода с флагом исключения новых питомцев.",
+    "production": ["Owner.getPet"],
+    "tests": [],
+    "file": "src/main/java/org/springframework/samples/petclinic/model/Owner.java"
+  },
+  {
+    "id": "rest4",
+    "project": "clinic-rest",
+    "kind": "edit",
+    "prompt": "При чтении специальностей ветеринара в доменной модели иногда падает сортировка. Разреши специальности, у которых название равно null. Такие записи должны идти в конце, а остальные названия должны по-прежнему сортироваться по алфавиту без учёта регистра. Возвращай неизменяемый снимок списка, сохрани все записи и исходную коллекцию. Измени только тело существующего метода, выдающего отсортированный список.",
+    "production": ["Vet.getSpecialties"],
+    "tests": [],
+    "file": "src/main/java/org/springframework/samples/petclinic/model/Vet.java"
+  }
+]

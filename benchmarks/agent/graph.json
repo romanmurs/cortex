@@ -1,0 +1,26 @@
+[
+  {
+    "id": "g1", "kind": "graph", "project": "petclinic", "first": "cortex", "tool": "get_task_context",
+    "prompt": "Проследи POST /owners/{ownerId}/pets/{petId}/edit. Назови четыре метода. Нужны сам обработчик, его приватный помощник обновления данных, вызываемый в этом помощнике метод записи на конкретном интерфейсе репозитория и приватная проверка в контроллере, распознающая нарушение уникальности клички. Для записи укажи тип поля контроллера как получателя вызова.",
+    "methods": ["PetController.processUpdateForm", "PetController.updatePetDetails", "OwnerRepository.saveAndFlush", "PetController.isDuplicatePetNameViolation"],
+    "tests": []
+  },
+  {
+    "id": "g2", "kind": "graph", "project": "realworld", "first": "baseline", "tool": "get_task_context",
+    "prompt": "Проследи GET /articles/{slug}/comments для авторизованного пользователя при непустом результате. Назови четыре метода. Нужны обработчик HTTP-запроса, метод прикладного сервиса для чтения списка комментариев, вызываемый им метод интерфейса чтения комментариев и метод пакетного запроса подписок на авторов. Курсорная пагинация сюда не входит.",
+    "methods": ["CommentsApi.getComments", "CommentQueryService.findByArticleId", "CommentReadService.findByArticleId", "UserRelationshipQueryService.followingAuthors"],
+    "tests": []
+  },
+  {
+    "id": "g3", "kind": "graph", "project": "clinic-rest", "first": "baseline", "tool": "get_impact",
+    "prompt": "Перед изменением ClinicService.savePet оцени, что будет затронуто. Перечисли все методы конкретных REST-контроллеров, напрямую вызывающие этот метод интерфейса, и метод репозитория, который в реализации сервиса записывает питомца. Для репозитория укажи тип поля как получателя вызова. Исключи тесты и операции с типами питомцев.",
+    "methods": ["OwnerRestControllerV1.addPetToOwner", "OwnerRestControllerV1.updateOwnersPet", "PetRestControllerV1.updatePet", "PetRepository.save"],
+    "tests": []
+  },
+  {
+    "id": "g4", "kind": "graph", "project": "realworld", "first": "cortex", "tool": "get_impact",
+    "prompt": "Перед изменением UserRelationshipQueryService.followingAuthors найди полный набор непосредственно вызывающих его методов прикладного слоя. Учитывай приватные методы и отдельные варианты пагинации. Исключи вызовы проверки подписки на одного автора, транзитивных вызывающих и тесты.",
+    "methods": ["ArticleQueryService.setIsFollowingAuthor", "CommentQueryService.findByArticleId", "CommentQueryService.findByArticleIdWithCursor"],
+    "tests": []
+  }
+]

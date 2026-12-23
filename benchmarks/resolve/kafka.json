@@ -1,0 +1,36 @@
+[
+  {
+    "id": "k1",
+    "project": "spring-kafka",
+    "kind": "trace",
+    "prompt": "Пул транзакционных продюсеров исчерпал кеш суффиксов идентификаторов для одного префикса. Найди конкретный метод, который в этом случае выбрасывает исключение при попытке получить очередной суффикс, и существующий тест, который исчерпывает кеш из двух элементов и проверяет префикс в исключении.",
+    "production": ["DefaultTransactionIdSuffixStrategy.acquireSuffix"],
+    "tests": ["DefaultTransactionIdSuffixStrategyTests.acquireSuffixWithCacheExhausted"]
+  },
+  {
+    "id": "k2",
+    "project": "spring-kafka",
+    "kind": "trace",
+    "prompt": "При неблокирующей повторной обработке сообщения истёк общий срок повторов. Найди публичный метод конкретной реализации, который выбирает между следующим повтором и отправкой в DLT с учётом этого срока, и тест, где для проверки перехода в DLT искусственно сдвигают исходную временную метку в прошлое.",
+    "production": ["DefaultDestinationTopicResolver.resolveDestinationTopic"],
+    "tests": ["DefaultDestinationTopicResolverTests.shouldResolveDltDestinationForExpiredTimeout"]
+  },
+  {
+    "id": "k3",
+    "project": "spring-kafka",
+    "kind": "edit",
+    "prompt": "При расчёте времени ожидания отправки записи настройка продюсера delivery.timeout.ms иногда приходит строкой с пробелами и табуляцией по краям. Учитывай такое значение как целое число миллисекунд. Отрицательные значения и в числовой, и в строковой форме обрабатывай так же, как неразбираемый ввод, с использованием значения по умолчанию из конфигурации Kafka. Ноль допустим. Сохрани добавление буфера и последующее применение нижнего предела. Измени только существующий метод расчёта.",
+    "production": ["KafkaUtils.determineSendTimeout"],
+    "tests": [],
+    "file": "spring-kafka/src/main/java/org/springframework/kafka/support/KafkaUtils.java"
+  },
+  {
+    "id": "k4",
+    "project": "spring-kafka",
+    "kind": "edit",
+    "prompt": "При экспоненциальном увеличении пауз с ограничением по числу повторов суммарное время может переполнить long. Исправь метод расчёта общего предела времени так, чтобы для неотрицательных интервалов результат при переполнении насыщался до Long.MAX_VALUE. Учти и рост пауз, и оптимизацию для оставшихся одинаковых интервалов. Не меняй округление, ограничение отдельной паузы, обработку jitter и случая без повторов. Сохрани быстрый расчёт для постоянного интервала при очень большом числе повторов. Измени только этот метод.",
+    "production": ["ExponentialBackOffWithMaxRetries.calculateMaxElapsed"],
+    "tests": [],
+    "file": "spring-kafka/src/main/java/org/springframework/kafka/support/ExponentialBackOffWithMaxRetries.java"
+  }
+]

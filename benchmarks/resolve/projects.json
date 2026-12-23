@@ -1,0 +1,22 @@
+{
+  "realworld": [
+    "gothinkster/spring-boot-realworld-example-app",
+    "ee17e31aafe733d98c4853c8b9a74d7f2f6c924a"
+  ],
+  "petclinic": [
+    "spring-projects/spring-petclinic",
+    "3be767b4d6ebde5e331302c546d31a3e6884737c"
+  ],
+  "clinic-rest": [
+    "spring-petclinic/spring-petclinic-rest",
+    "476026ae8bc519b197bc70d55f936b3c6449972d"
+  ],
+  "spring-kafka": [
+    "spring-projects/spring-kafka",
+    "5f7af282962420e5c14282ee3618ab6523990709"
+  ],
+  "spring-batch": [
+    "spring-projects/spring-batch",
+    "c6d67d9c8cf287f4f86932c6593f58d29c0b41f6"
+  ]
+}
