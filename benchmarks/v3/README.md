@@ -2,7 +2,7 @@
 
 **Decision question** — does the combination of a persistent local server, test ranking and adaptive context save enough time and tokens to justify asking an agent to start with Cortex? See the [outcome](results/README.md).
 
-The measured build was `0.3.0-alpha.1`. Its source archive is retained separately. The subsequent `0.3.0-alpha.2` build matches whole intent words to avoid interpreting `suffix` as `fix`, prevents overlapping CLI index publication and queues connections when 16 sessions are active. All reported agent timings belong to the frozen build.
+The timed trial used [`0.3.0-alpha.1`](https://github.com/romanmurs/cortex/tree/e3c2d3bde29dd5427c7dbe72fa94c00ae15a510a). To rerun that version, build the CLI from that commit and use the benchmark scripts on `main`. The subsequent `0.3.0-alpha.2` build matches whole intent words to avoid interpreting `suffix` as `fix`, prevents overlapping CLI index publication and queues connections when 16 sessions are active. All reported agent timings belong to the frozen build.
 
 ## Primary criterion
 
@@ -52,7 +52,7 @@ The [session driver](../agent/run.py) captures process start to exit, tool calls
 
 ## Reproduction
 
-Follow the [quick start](../../README.md#try-it) using JDK 21, the local E5 model, Python 3.12+, Git and a signed-in Codex CLI supporting the recorded flags and model. This experiment needs Unix domain sockets, enough memory for five Java processes and quota for 60 agent sessions. Run these commands from the Cortex checkout. Keep private logs and source trees outside version control.
+Follow the [quick start](../../docs/usage.md#build-and-index) using JDK 21, the local E5 model, Python 3.12+, Git and a signed-in Codex CLI supporting the recorded flags and model. This experiment needs Unix domain sockets, enough memory for five Java processes and quota for 60 agent sessions. Run these commands from the Cortex checkout. Keep private logs and source trees outside version control.
 
 ```sh
 work=$(mktemp -d)
@@ -76,8 +76,25 @@ python3 -B benchmarks/v3/report.py "$work/results" "$work/comparison.html"
 
 ## Controlled query replay
 
-For a separate retrieval check, give [fixed_queries.py](fixed_queries.py) the private directory of a completed 0.2 trial and the new 0.3 directory. The script reuses the first successful tool arguments for each of the 24 earlier tasks on matching source and model fingerprints. It counts exact test names, method excerpts and compact UTF-8 bytes. No agent is involved. These tasks have been inspected during development and are regression cases.
+Replay [24 fixed requests](queries.json) against five pinned Java projects without private logs, an agent or a Codex account. Use JDK 21, Git, Python 3.12+ and a POSIX shell. From the repository root, run the following commands. The first run downloads build dependencies, the [E5 model](../../semantic/README.md) and project sources.
 
 ```sh
-python3 -B benchmarks/v3/fixed_queries.py "$previous_work" "$work" "$cli" "$work/results/fixed-queries.csv"
+./gradlew :launcher:installDist
+sh semantic/install-model.sh
+export CORTEX_MODEL="$HOME/.cache/cortex/models/e5-small"
+cli="$PWD/launcher/build/install/cortex/bin/cortex"
+work=$(mktemp -d)
+python3 -B benchmarks/resolve/prepare.py "$work" "$cli"
+python3 -B benchmarks/v3/fixed_queries.py "$work" "$cli" "$work/replay.csv"
+diff -u benchmarks/v3/results/fixed-queries-alpha2.csv "$work/replay.csv"
 ```
+
+[The replay script](fixed_queries.py) reads the recorded `v2_*` columns from the [original CSV](results/fixed-queries.csv) and computes `v3_*` from live MCP responses. Preparation checks source hashes. The replay compares source fingerprints and model IDs with the 0.2 records and requires verified hybrid responses. Leave Python assertions enabled. To repeat the local queries, reuse the prepared directory and run the last two commands again.
+
+Each request is the first successful tool call from the corresponding 0.2 session. With a private 0.2 trial directory, this alternate invocation also recomputes the baseline metrics from the captured responses.
+
+```sh
+python3 -B benchmarks/v3/fixed_queries.py "$previous_work" "$work" "$cli" "$work/replay.csv"
+```
+
+These known regression cases measure exact test names, method excerpts and compact UTF-8 bytes. Agent time and token usage require the separate paired trial above.

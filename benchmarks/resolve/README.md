@@ -29,7 +29,7 @@ This follow-up compares two ways of completing the same task with Codex. Both si
 
 ## Reproduce
 
-Use Python 3.12+, Git, JDK 21, the [built CLI and local model](../../README.md#try-it) and a signed-in Codex CLI supporting the measured model and flags. Run these commands from the Cortex checkout. The experiment consumes Codex quota. Keep the work directory private and outside the checkout. The source archives do not include upstream code, embeddings, agent logs or credentials.
+Use Python 3.12+, Git, JDK 21, the [built CLI and local model](../../docs/usage.md#build-and-index) and a signed-in Codex CLI supporting the measured model and flags. Run these commands from the Cortex checkout. The experiment consumes Codex quota. Keep the work directory private and outside the checkout. The source archives do not include upstream code, embeddings, agent logs or credentials.
 
 ```sh
 work=$(mktemp -d)

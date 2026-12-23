@@ -1,0 +1,126 @@
+{
+  "rw1": {
+    "task": "unfavorite article REST DELETE repository API test",
+    "includeTests": true,
+    "maxTokens": 1200
+  },
+  "rw3": {
+    "task": "Article title slug normalization",
+    "includeTests": false,
+    "maxTokens": 750
+  },
+  "rw2": {
+    "task": "subscription feed offset pagination articles followed users empty service test",
+    "includeTests": true,
+    "maxTokens": 2200
+  },
+  "rw4": {
+    "task": "article feed offset pagination shared page parameters limit",
+    "includeTests": false,
+    "maxTokens": 1000
+  },
+  "g2": {
+    "task": "list article comments authenticated author following batch",
+    "route": "GET /articles/{slug}/comments",
+    "includeTests": false,
+    "maxTokens": 2200
+  },
+  "g4": {
+    "task": "UserRelationshipQueryService.followingAuthors",
+    "impact": true,
+    "includeTests": false,
+    "maxTokens": 1500
+  },
+  "pc4": {
+    "task": "PetValidator validate pet name length Unicode code points",
+    "includeTests": false,
+    "maxTokens": 750
+  },
+  "pc2": {
+    "task": "OwnerController edit owner POST unchanged successful redirect test",
+    "includeTests": true,
+    "maxTokens": 1200
+  },
+  "pc3": {
+    "task": "PetTypeFormatter parse pet type name",
+    "includeTests": false,
+    "maxTokens": 1200
+  },
+  "pc1": {
+    "task": "VetController HTML vets list out of range page redirect first page",
+    "includeTests": true,
+    "maxTokens": 1700
+  },
+  "g1": {
+    "task": "PetController update pet duplicate name repository save",
+    "route": "POST /owners/{ownerId}/pets/{petId}/edit",
+    "includeTests": false,
+    "maxTokens": 1200
+  },
+  "rest2": {
+    "task": "REST update existing visit missing date HTTP 400 validation",
+    "includeTests": true,
+    "maxTokens": 1200
+  },
+  "rest4": {
+    "task": "Vet getSpecialties sort null names",
+    "includeTests": false,
+    "maxTokens": 400
+  },
+  "rest1": {
+    "task": "paginated pets REST controller id sorting HTTP test page content total elements",
+    "includeTests": true,
+    "maxTokens": 1200
+  },
+  "rest3": {
+    "task": "Owner getPet by name ignoreNew",
+    "includeTests": false,
+    "maxTokens": 700
+  },
+  "g3": {
+    "task": "ClinicService.savePet",
+    "impact": true,
+    "includeTests": false,
+    "maxTokens": 1200
+  },
+  "k1": {
+    "task": "DefaultTransactionIdSuffixStrategy acquireSuffix exhausted cache NoProducerAvailableException prefix",
+    "includeTests": true,
+    "maxTokens": 1600
+  },
+  "k3": {
+    "task": "Kafka producer delivery.timeout.ms send record wait timeout buffer",
+    "includeTests": false,
+    "maxTokens": 1200
+  },
+  "k2": {
+    "task": "Spring Kafka non-blocking retry timeout DLT original timestamp DestinationTopicResolver",
+    "includeTests": true,
+    "maxTokens": 1800
+  },
+  "k4": {
+    "task": "exponential backoff total time limit retries maximum interval overflow",
+    "includeTests": false,
+    "maxTokens": 1700
+  },
+  "b4": {
+    "task": "multiline JSON file record end curly braces",
+    "includeTests": false,
+    "maxTokens": 1200
+  },
+  "b2": {
+    "task": "DefaultJobParametersValidator afterPropertiesSet overlapping required optional keys IllegalStateException test",
+    "includeTests": true,
+    "maxTokens": 1200
+  },
+  "b3": {
+    "task": "delimited text export join fields quote escaping",
+    "includeTests": false,
+    "maxTokens": 1600
+  },
+  "b1": {
+    "task": "AbstractPagingItemReader doJumpToPage jumpToItem index 10 second page",
+    "includeTests": true,
+    "maxTokens": 1400
+  }
+}

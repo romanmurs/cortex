@@ -5,9 +5,27 @@ import unittest
 
 from trial import CRITERIA, SERIES, MULTI, ORDER, previous, message
 from grade import passes_gate, resolver_info
+from fixed_queries import TASKS, replay_inputs
 
 
 class TrialTest(unittest.TestCase):
+    def test_public_replay_pairs_each_request_with_only_the_02_baseline(self):
+        reference, grouped = replay_inputs()
+        hashes = json.loads((previous.HERE / "sources.json").read_text())
+        self.assertEqual(hashes, {p: ix["source_sha256"] for p, ix in reference.items()})
+        self.assertEqual(set(hashes), set(grouped))
+        cases = []
+        for project, batch in grouped.items():
+            for key, args, metrics in batch:
+                self.assertEqual(TASKS[key]["project"], project)
+                self.assertTrue(args["task"])
+                self.assertLessEqual(set(args), {"task", "route", "impact", "includeTests", "maxTokens"})
+                self.assertEqual(set(metrics), {"bytes", "method_excerpt", "test_first", "test_list", "test_excerpt"})
+                cases.append((key, metrics))
+        self.assertCountEqual([key for key, _ in cases], list(TASKS))
+        self.assertEqual(87993, sum(m["bytes"] for _, m in cases))
+        self.assertEqual(3, sum(m["test_first"] or 0 for _, m in cases))
+
     def test_schedule_and_message_reuse(self):
         for suite, (tasks, order) in SERIES.items():
             self.assertEqual(sorted(tasks), sorted(key for key, _ in order))

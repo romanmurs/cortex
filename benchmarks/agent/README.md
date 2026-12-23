@@ -33,7 +33,7 @@ For any metric, `saved_pct = 100 × (sum(baseline) − sum(cortex)) / sum(baseli
 
 ## Reproduce
 
-Requires Python 3.12+, Git, JDK 21, the Cortex CLI with a local model, and a signed-in Codex CLI supporting the flags and model recorded in [run.py](run.py). Run from the Cortex checkout after the [quick start](../../README.md#try-it). Runs use your account quota. The commands below start 24 model sessions for the main pilot and optionally 8 for the follow-up. The local work directory contains raw agent output and copies of upstream code. Keep it outside version control and outside the input trees.
+Requires Python 3.12+, Git, JDK 21, the Cortex CLI with a local model, and a signed-in Codex CLI supporting the flags and model recorded in [run.py](run.py). Run from the Cortex checkout after the [quick start](../../docs/usage.md#build-and-index). Runs use your account quota. The commands below start 24 model sessions for the main pilot and optionally 8 for the follow-up. The local work directory contains raw agent output and copies of upstream code. Keep it outside version control and outside the input trees.
 
 ```sh
 bench=benchmarks/agent

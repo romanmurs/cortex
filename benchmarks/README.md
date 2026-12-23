@@ -1,6 +1,6 @@
 # Retrieval checks
 
-These checks measure whether a developer can locate code. They cannot establish how quickly an agent will implement a change. Both scripts need Python 3, a built CLI and `CORTEX_MODEL` configured as in the [quick start](../README.md#try-it). Each run creates a temporary index.
+These checks measure whether a developer can locate code. They cannot establish how quickly an agent will implement a change. Both scripts need Python 3, a built CLI and `CORTEX_MODEL` configured as in the [quick start](../docs/usage.md#build-and-index). Each run creates a temporary index.
 
 The [0.3 experiment](v3/README.md) evaluates coordinated changes across three files and repeats all 24 earlier tasks. For previous Codex sessions, see the [resolve_task study on five projects](resolve/README.md). For the first Cortex version see the [paired experiment](agent/README.md) and its [measurements](agent/results/README.md).
 
